@@ -314,16 +314,19 @@
 
 :root[thunder-theme] .tt-chips {
   gap: 0 4px;
+  /* Chips that don't fit wrap to another row, which the container clips: the
+     large row gap keeps that row from peeking out as a coloured line. */
+  row-gap: 10em;
   align-items: center;
+  /* Rows packed at the top: centring would also pull up the hidden rows. */
+  align-content: flex-start;
 }
 
 :root[thunder-theme] .tt-chip {
-  border-radius: 4px !important;
+  border-radius: var(--mt-chip-radius, 4px) !important;
   padding: 0 6px !important;
-  font-size: 0.92em;
   font-weight: 500 !important;
-  line-height: 1.45em;
-  height: 1.45em;
+  line-height: 1.45 !important;
   letter-spacing: 0.01em;
 }
 
@@ -338,4 +341,99 @@
 :root[thunder-theme] #multiMessageBrowser,
 :root[thunder-theme] #messageBrowser {
   background-color: var(--mt-bg);
+}
+
+/* ------------------------------------------------------------- Settings */
+/* Attributes on the root that the extension sets from its settings page. */
+
+/* Avatars */
+:root[thunder-theme][tt-avatars="off"] .mt-avatar {
+  display: none;
+}
+
+:root[thunder-theme][tt-avatars="off"] #threadTree[rows="thread-card"] .card-container:has(> .mt-avatar) {
+  grid-template-columns: auto minmax(0, 1fr);
+  --mt-text-inset: 24px;
+}
+
+:root[thunder-theme][tt-avatar-shape="rounded"] #threadTree .card-container > .mt-avatar {
+  border-radius: 28%;
+}
+
+/* Tinted selection instead of the solid accent. */
+:root[thunder-theme][tt-selection="tinted"] #threadTree {
+  --tree-card-background-selected: color-mix(in srgb, var(--mt-accent) 20%, var(--mt-bg));
+  --tree-card-background-selected-current: color-mix(in srgb, var(--mt-accent) 24%, var(--mt-bg));
+  --listbox-focused-selected-bg: color-mix(in srgb, var(--mt-accent) 22%, var(--mt-bg));
+  --listbox-selected-color: var(--mt-fg);
+}
+
+:root[thunder-theme][tt-selection="tinted"] #threadTree[rows="thread-card"]:is(:focus, :focus-within) .card-layout.selected > td > .card-container {
+  color: var(--mt-fg);
+  --read-status-fill: var(--mt-accent);
+  --read-status-stroke: var(--mt-accent);
+
+  & .date,
+  & .thread-replies,
+  & .replies-icon,
+  & button {
+    color: var(--mt-fg-2) !important;
+  }
+}
+
+/* Unread indicator */
+:root[thunder-theme][tt-unread="bold"] #threadTree[rows="thread-card"] .card-layout[data-properties~="unread"] {
+  --read-status-display: none;
+}
+
+:root[thunder-theme][tt-unread="dot"] #threadTree[rows="thread-card"] .card-layout[data-properties~="unread"] .card-container {
+  & .sender {
+    font-weight: 600;
+  }
+
+  & .subject {
+    font-weight: normal;
+  }
+}
+
+/* Separators */
+:root[thunder-theme][tt-separators="off"] #threadTree[rows="thread-card"] .card-layout > td > .card-container {
+  background-image: none;
+}
+
+/* Always-visible actions */
+:root[thunder-theme][tt-hover-actions="off"] #threadTree[rows="thread-card"] .card-layout :is(.tree-button-more, .tree-button-flag) {
+  visibility: visible !important;
+}
+
+/* Label shape */
+:root[thunder-theme][tt-chip-shape="pill"] {
+  --mt-chip-radius: 999px;
+}
+
+/* Sidebar icons */
+:root[thunder-theme][tt-sidebar-icons="accent"] {
+  --folder-color-sent: var(--mt-accent);
+  --folder-color-draft: var(--mt-accent);
+  --folder-color-archive: var(--mt-accent);
+  --folder-color-spam: var(--mt-accent);
+  --folder-color-trash: var(--mt-accent);
+  --folder-color-template: var(--mt-accent);
+  --folder-color-outbox: var(--mt-accent);
+  --folder-color-newsletter: var(--mt-accent);
+  --folder-color-folder-filter: var(--mt-accent);
+}
+
+:root[thunder-theme][tt-sidebar-icons="mono"] {
+  --folder-color-folder: var(--mt-fg-2);
+  --folder-color-inbox: var(--mt-fg-2);
+  --folder-color-sent: var(--mt-fg-2);
+  --folder-color-draft: var(--mt-fg-2);
+  --folder-color-archive: var(--mt-fg-2);
+  --folder-color-spam: var(--mt-fg-2);
+  --folder-color-trash: var(--mt-fg-2);
+  --folder-color-template: var(--mt-fg-2);
+  --folder-color-outbox: var(--mt-fg-2);
+  --folder-color-newsletter: var(--mt-fg-2);
+  --folder-color-folder-filter: var(--mt-fg-2);
 }

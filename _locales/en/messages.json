@@ -67,5 +67,152 @@
   },
   "optTip": {
     "message": "Tips: use the cards view with 3 rows and threaded sorting (View → Sort by → Threaded). In Settings → General → Message list, choose “Name only” to show senders like Mimestream."
+  },
+  "optLead": {
+    "message": "Customize Thunderbird's look and the conversation view. Changes apply instantly."
+  },
+  "optReset": {
+    "message": "Reset to defaults"
+  },
+  "secAppearance": {
+    "message": "Appearance"
+  },
+  "secList": {
+    "message": "Message list"
+  },
+  "secConversation": {
+    "message": "Conversation"
+  },
+  "secReading": {
+    "message": "Reading"
+  },
+  "secPreview": {
+    "message": "Preview"
+  },
+  "optAccent": {
+    "message": "Accent color"
+  },
+  "optAccentHint": {
+    "message": "Selection, unread dots, buttons and links"
+  },
+  "optSystemAccent": {
+    "message": "Use the macOS accent color"
+  },
+  "optFont": {
+    "message": "Font"
+  },
+  "optFontHint": {
+    "message": "Empty = system font (SF Pro)"
+  },
+  "optFontPlaceholder": {
+    "message": "e.g. Inter, Helvetica Neue"
+  },
+  "optAvatars": {
+    "message": "Show avatars"
+  },
+  "optAvatarShape": {
+    "message": "Avatar shape"
+  },
+  "valCircle": {
+    "message": "Circle"
+  },
+  "valRounded": {
+    "message": "Rounded"
+  },
+  "optSelection": {
+    "message": "Selection"
+  },
+  "valFilled": {
+    "message": "Filled"
+  },
+  "valTinted": {
+    "message": "Tinted"
+  },
+  "optUnread": {
+    "message": "Unread indicator"
+  },
+  "valDotBold": {
+    "message": "Dot and bold"
+  },
+  "valDot": {
+    "message": "Dot only"
+  },
+  "valBold": {
+    "message": "Bold only"
+  },
+  "optChipShape": {
+    "message": "Label shape"
+  },
+  "optChipHint": {
+    "message": "Gmail labels from Thunder Tags"
+  },
+  "valRect": {
+    "message": "Rectangle"
+  },
+  "valPill": {
+    "message": "Pill"
+  },
+  "optSeparators": {
+    "message": "Separator lines between messages"
+  },
+  "optHoverActions": {
+    "message": "Show star and menu only on hover"
+  },
+  "optSidebarIcons": {
+    "message": "Folder icons"
+  },
+  "valColor": {
+    "message": "Color"
+  },
+  "valAccent": {
+    "message": "Accent"
+  },
+  "valMono": {
+    "message": "Grey"
+  },
+  "optGroupAfter": {
+    "message": "Group earlier read messages"
+  },
+  "optGroupAfterHint": {
+    "message": "From this number on they show as “N more messages”"
+  },
+  "optShowEmail": {
+    "message": "Show the address next to the name"
+  },
+  "optDateStyle": {
+    "message": "Dates"
+  },
+  "valRelative": {
+    "message": "Relative (Today, Yesterday)"
+  },
+  "valAbsolute": {
+    "message": "Full"
+  },
+  "optBodySize": {
+    "message": "Message text size"
+  },
+  "optReadingWidth": {
+    "message": "Maximum reading width"
+  },
+  "optReadingWidthHint": {
+    "message": "For wide screens"
+  },
+  "valFull": {
+    "message": "Full"
+  },
+  "optHtmlCard": {
+    "message": "HTML mail in dark mode"
+  },
+  "optHtmlCardHint": {
+    "message": "In the conversation"
+  },
+  "valCard": {
+    "message": "Light card"
+  },
+  "valAsIs": {
+    "message": "Unchanged"
+  },
+  "optSaved": {
+    "message": "Saved"
   }
 }

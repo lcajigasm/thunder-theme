@@ -69,7 +69,28 @@ const DEBUG = Services.prefs.getBoolPref("extensions.thunder-theme.debug", false
 const trace = (...a) => DEBUG && dump(`THUNDER-THEME: ${a.join(" ")}\n`);
 
 let styles = {};
-let options = { conversation: true };
+let options = { conversation: true, avatars: true, vars: {}, attrs: {} };
+/** Variables and attributes set on each document, to clean them up. */
+let appliedVars = new Set();
+let appliedAttrs = new Set();
+
+function applyOptions(doc) {
+  const root = doc.documentElement;
+  for (const name of appliedVars) if (!(name in (options.vars || {}))) root.style.removeProperty(name);
+  for (const name of appliedAttrs) if (!(name in (options.attrs || {}))) root.removeAttribute(name);
+  for (const [name, value] of Object.entries(options.vars || {})) {
+    if (/^--mt-[\w-]+$/.test(name)) root.style.setProperty(name, String(value));
+  }
+  for (const [name, value] of Object.entries(options.attrs || {})) {
+    if (/^tt-[\w-]+$/.test(name)) root.setAttribute(name, String(value));
+  }
+}
+
+function clearOptions(doc) {
+  const root = doc.documentElement;
+  for (const name of appliedVars) root?.style.removeProperty(name);
+  for (const name of appliedAttrs) root?.removeAttribute(name);
+}
 let observing = false;
 
 function kindOf(doc) {
@@ -99,14 +120,18 @@ function applyToDocument(doc) {
   const parent = doc.head || doc.documentElement;
   if (style.parentNode !== parent || parent.lastElementChild !== style) parent.append(style);
   doc.documentElement.setAttribute(ROOT_ATTR, "true");
+  applyOptions(doc);
+  if (kind === "message") hookHeader(doc.defaultView);
   if (kind === "pane") {
     patchPane(doc.defaultView);
-    watchList(doc.defaultView);
+    if (options.avatars) watchList(doc.defaultView);
+    else unwatchList(doc.defaultView);
     selfTest(doc.defaultView);
   }
 }
 
 function cleanDocument(doc) {
+  clearOptions(doc);
   doc.getElementById(STYLE_ID)?.remove();
   doc.documentElement?.removeAttribute(ROOT_ATTR);
   doc.documentElement?.removeAttribute(CONV_ATTR);
@@ -114,6 +139,7 @@ function cleanDocument(doc) {
     unpatchPane(doc.defaultView);
     unwatchList(doc.defaultView);
   }
+  if (kindOf(doc) === "message") unhookHeader(doc.defaultView);
 }
 
 /** Recorre recursivamente las ventanas y sus navegadores internos. */
@@ -207,8 +233,6 @@ function patchPane(win) {
         const threadIds = new Set(hdrs.map((h) => `${h.folder?.URI}|${h.threadId}`));
         if (threadIds.size === 1) {
           const latest = hdrs.reduce((a, b) => (b.date > a.date ? b : a));
-          // Compact header straight away, before the message loads, to avoid a jump.
-          win.messageBrowser?.contentDocument?.documentElement?.setAttribute(CONV_ATTR, "true");
           return this.displayMessage(latest.folder.getUriForMsg(latest));
         }
       }
@@ -217,6 +241,56 @@ function patchPane(win) {
     }
     return original.call(this, hdrs, ...rest);
   };
+}
+
+// ------------------------------------------------- Native header
+
+/** Message ids (Message-ID) known to belong to a multi-message conversation. */
+const knownConversations = new Map();
+
+function threadSizeInFolder(hdr) {
+  try {
+    return hdr.folder.msgDatabase.getThreadContainingMsgHdr(hdr).numChildren;
+  } catch {
+    return 1;
+  }
+}
+
+/**
+ * Switches the header to conversation mode right when Thunderbird paints the
+ * new message's header (onBeforeShowHeaderPane), not before: that way the
+ * previous message never changes shape while the next one loads.
+ */
+function hookHeader(win) {
+  if (!win?.gMessageListeners || win.__thunderThemeListener) return;
+  const listener = {
+    onStartHeaders() {},
+    onEndHeaders() {},
+    onEndAttachments() {},
+    onBeforeShowHeaderPane() {
+      try {
+        const hdr = win.gMessage;
+        const root = win.document.documentElement;
+        let on = false;
+        if (options.conversation && hdr?.folder) {
+          on = knownConversations.get(hdr.messageId) ?? threadSizeInFolder(hdr) > 1;
+        }
+        root.toggleAttribute(CONV_ATTR, on);
+      } catch (e) {
+        console.error("Thunder Theme:", e);
+      }
+    },
+  };
+  win.gMessageListeners.push(listener);
+  win.__thunderThemeListener = listener;
+}
+
+function unhookHeader(win) {
+  const listener = win?.__thunderThemeListener;
+  if (!listener) return;
+  const i = win.gMessageListeners?.indexOf(listener) ?? -1;
+  if (i >= 0) win.gMessageListeners.splice(i, 1);
+  delete win.__thunderThemeListener;
 }
 
 // ------------------------------------------------- List avatars
@@ -270,19 +344,74 @@ function decorateRow(row) {
   avatar.style.setProperty("--mt-avatar-color", colorOf(key));
 }
 
-/** Automated test: select the first row of the list as a click would (pref extensions.thunder-theme.selftest). */
+/**
+ * Automated test (pref extensions.thunder-theme.selftest): opens a single
+ * message, then selects the first row (a thread) as a click would, recording
+ * window frames to measure flicker. Frames go to the folder in the pref
+ * extensions.thunder-theme.selftest.dir and per-frame metrics to stdout.
+ */
 function selfTest(win) {
   if (!Services.prefs.getBoolPref("extensions.thunder-theme.selftest", false) || win.__ttSelfTest) return;
   win.__ttSelfTest = true;
+  const dir = Services.prefs.getStringPref("extensions.thunder-theme.selftest.dir", "");
+  const select = (i) => {
+    win.threadTree.selectedIndex = i;
+    win.threadTree.focus();
+  };
   setTimeout(() => {
     try {
-      win.threadTree.selectedIndex = 0;
-      win.threadTree.focus();
-      trace("selftest selected row 0; selected", win.gDBView?.numSelected);
+      select(win.threadTree.view.rowCount - 1);
+      trace("selftest warm-up selection");
     } catch (e) {
       trace("selftest error", e);
     }
   }, 6000);
+  setTimeout(() => record(win, dir, () => select(0)).catch((e) => trace("selftest record error", e)), 9000);
+}
+
+async function record(win, dir, action) {
+  const top = win.browsingContext.top.embedderElement?.ownerGlobal || win.top;
+  const wg = top.browsingContext.currentWindowGlobal;
+  const doc = top.document;
+  const frameEl = win.frameElement;
+  const fr = frameEl.getBoundingClientRect();
+  const pr = win.document.getElementById("messageBrowser")?.getBoundingClientRect() || win.messagePane.getBoundingClientRect();
+  const lr = win.document.getElementById("threadTree").getBoundingClientRect();
+  const scale = 0.5;
+  const region = (r) => [Math.round((fr.x + r.x) * scale), Math.round((fr.y + r.y) * scale), Math.round(r.width * scale), Math.round(r.height * scale)];
+  const pane = region(pr);
+  const list = region(lr);
+  const canvas = doc.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const lum = ([x, y, w, h]) => {
+    const d = ctx.getImageData(x, y, Math.max(1, w), Math.max(1, h)).data;
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 16) sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    return (sum / (d.length / 16)).toFixed(1);
+  };
+  const start = top.performance.now();
+  let actionDone = false;
+  let n = 0;
+  while (top.performance.now() - start < 2200) {
+    const t = Math.round(top.performance.now() - start);
+    if (!actionDone && t >= 150) {
+      action();
+      actionDone = true;
+      trace(`selftest frame-action t=${t}`);
+    }
+    const bmp = await wg.drawSnapshot(null, scale, "rgb(255,0,255)");
+    canvas.width = bmp.width;
+    canvas.height = bmp.height;
+    ctx.drawImage(bmp, 0, 0);
+    trace(`selftest frame ${n} t=${t} pane=${lum(pane)} list=${lum(list)}`);
+    if (dir) {
+      const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      await IOUtils.write(PathUtils.join(dir, `f${String(n).padStart(3, "0")}-${t}.png`), buf);
+    }
+    n++;
+  }
+  trace("selftest record done", n);
 }
 
 function watchList(win) {
@@ -366,7 +495,11 @@ function glodaThread(hdr) {
       resolve(value);
     };
     // Gloda puede estar desactivado o tardar: se usa el hilo de la carpeta.
-    setTimeout(() => finish(null), 1500);
+    if (!Services.prefs.getBoolPref("mailnews.database.global.indexer.enabled", true)) {
+      finish(null);
+      return;
+    }
+    setTimeout(() => finish(null), 600);
     try {
       const { Gloda } = ChromeUtils.importESModule("resource:///modules/gloda/GlodaPublic.sys.mjs");
       const noop = () => {};
@@ -386,7 +519,8 @@ function glodaThread(hdr) {
               for (const m of conv.items) {
                 try {
                   const h = m.folderMessage;
-                  if (h) hdrs.push(h);
+                  // A stale index can point to another message: check the Message-ID.
+                  if (h && (!m.headerMessageID || h.messageId === m.headerMessageID)) hdrs.push(h);
                 } catch {
                   // Mensaje ya no disponible.
                 }
@@ -486,14 +620,27 @@ var ThunderTheme = class extends ExtensionCommon.ExtensionAPI {
         },
         async setOptions(value) {
           options = { ...options, ...(value || {}) };
+          appliedVars = new Set([...appliedVars, ...Object.keys(options.vars || {})]);
+          appliedAttrs = new Set([...appliedAttrs, ...Object.keys(options.attrs || {})]);
           trace("options", JSON.stringify(options));
+          applyAll();
         },
         async getThread(messageId) {
           const hdr = messages.get(messageId);
           if (!hdr) return [];
           const hdrs = await threadFor(hdr);
           trace("thread", messageId, hdr.messageId, hdrs.length);
+          if (hdr.messageId) knownConversations.set(hdr.messageId, hdrs.length > 1);
+          if (knownConversations.size > 5000) knownConversations.clear();
           return hdrs.map((h) => messages.convert(h)).filter(Boolean);
+        },
+        async getTestConfig() {
+          if (!Services.prefs.getBoolPref("extensions.thunder-theme.selftest", false)) return null;
+          const raw = Services.prefs.getStringPref("extensions.thunder-theme.selftest.settings", "");
+          return {
+            settings: raw ? JSON.parse(raw) : null,
+            openOptions: Services.prefs.getBoolPref("extensions.thunder-theme.selftest.options", false),
+          };
         },
         async getDisplayedMessage(tabId) {
           const doc = aboutMessageFor(context, tabId);

@@ -34,6 +34,8 @@
     }
   };
   const send = (msg) => browser.runtime.sendMessage(msg);
+  /** Theme settings, received with the conversation. */
+  let SETTINGS = {};
 
   // ------------------------------------------------------------ Utilidades
 
@@ -77,6 +79,9 @@
 
   function formatDate(ms) {
     const d = new Date(ms);
+    if (SETTINGS.dateStyle === "absolute") {
+      return d.toLocaleString(locale, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
     const now = new Date();
     const time = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
     if (d.toDateString() === now.toDateString()) return time;
@@ -224,7 +229,7 @@
   const QUOTE_CSS = `
     :host { all: initial; display: block; margin: 10px 0; }
     .dots {
-      font: 600 11px/1 -apple-system, system-ui, sans-serif;
+      font: 600 11px/1 var(--tt-font, -apple-system, system-ui, sans-serif);
       letter-spacing: 1px;
       color: color-mix(in srgb, var(--tt-fg, #232324) 60%, transparent);
       background: rgba(120, 120, 128, 0.16);
@@ -241,12 +246,16 @@
   const MAIL_CSS = `
     :host { display: block; }
     .tt-mail {
-      font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      font-size: var(--tt-body-size, 14px);
+      line-height: 1.5;
+      font-family: var(--tt-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif);
       color: var(--tt-fg, #232324);
       word-wrap: break-word;
       overflow-x: auto;
     }
     :host(.html) .tt-mail { color: #232324; }
+    :host(.html.asis) .tt-mail { color: inherit; }
+    .tt-mail a { color: var(--tt-accent, #187df6); }
     :host(.html) .tt-mail img { max-width: 100%; height: auto; }
     .tt-mail table { max-width: 100%; }
     .tt-mail pre { white-space: pre-wrap; }
@@ -259,7 +268,7 @@
     .tt-plain { white-space: pre-wrap; }
     .tt-dots {
       display: block; margin: 10px 0;
-      font: 600 11px/1 -apple-system, system-ui, sans-serif; letter-spacing: 1px;
+      font: 600 11px/1 var(--tt-font, -apple-system, system-ui, sans-serif); letter-spacing: 1px;
       color: color-mix(in srgb, currentColor 60%, transparent);
       background: rgba(120, 120, 128, .16); border: 0; border-radius: 6px; padding: 3px 8px 4px; cursor: pointer;
     }
@@ -270,14 +279,14 @@
     :host {
       all: initial;
       display: block;
-      font: 13px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      font: 13px/1.45 var(--tt-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif);
       /* --tt-fg comes from the message's own text color (light or dark). */
       --fg: var(--tt-fg, #232324);
       --fg-2: color-mix(in srgb, var(--fg) 58%, transparent);
       --fg-3: color-mix(in srgb, var(--fg) 45%, transparent);
       --line: color-mix(in srgb, var(--fg) 11%, transparent);
       --hover: color-mix(in srgb, var(--fg) 5%, transparent);
-      --accent: #187df6;
+      --accent: var(--tt-accent, #187df6);
       --btn: rgba(120, 120, 128, 0.14);
       --btn-hover: rgba(120, 120, 128, 0.26);
       color: var(--fg);
@@ -307,14 +316,14 @@
       width: 32px; height: 32px;
       border-radius: 50%;
       color: #fff;
-      font: 600 12px/32px -apple-system, system-ui, sans-serif;
+      font: 600 12px/32px var(--tt-font, -apple-system, system-ui, sans-serif);
       text-align: center;
       letter-spacing: 0.2px;
     }
     .from { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
     .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .email { color: var(--fg-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .msg.collapsed .email { display: none; }
+    .msg.collapsed .email, :host([data-hide-email]) .email { display: none; }
     .unread-dot {
       flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%;
       background: var(--accent); align-self: center;
@@ -322,6 +331,7 @@
     .date { color: var(--fg-2); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .sub {
       grid-column: 2 / span 2;
+      min-height: 1.45em;
       color: var(--fg-2);
       font-size: 12.5px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -344,19 +354,20 @@
     /* HTML mail keeps its usual dark-on-white look; plain text follows the theme. */
     .mail.html { background: #fff; color: #232324; }
     :host([data-dark]) .mail.html { border-radius: 8px; padding: 12px 14px; }
+    :host([data-html-card="asis"]) .mail.html { background: transparent; color: inherit; padding: 0; }
     .notice {
       display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
       font-size: 12px; color: var(--fg-2);
     }
     .notice button, .more {
       appearance: none; border: 0; border-radius: 6px; cursor: pointer;
-      background: var(--btn); color: var(--fg); font: 500 12px/1 -apple-system, system-ui, sans-serif;
+      background: var(--btn); color: var(--fg); font: 500 12px/1 var(--tt-font, -apple-system, system-ui, sans-serif);
       padding: 5px 9px;
     }
     .notice button:hover, .more:hover { background: var(--btn-hover); }
     .loading { color: var(--fg-3); font-size: 12px; padding: 4px 0 8px; }
 
-    .tt-plain { white-space: pre-wrap; word-wrap: break-word; font-size: 14px; line-height: 1.5; }
+    .tt-plain { white-space: pre-wrap; word-wrap: break-word; font-size: var(--tt-body-size, 14px); line-height: 1.5; }
     .tt-plain blockquote { margin: 0; padding-inline-start: 10px; border-inline-start: 2px solid var(--line); color: var(--fg-2); }
     .tt-plain a { color: var(--accent); }
 
@@ -450,6 +461,20 @@
     const { fg, dark } = pageColors();
     node.style.setProperty("--tt-fg", fg);
     node.toggleAttribute("data-dark", dark);
+    node.toggleAttribute("data-hide-email", SETTINGS.showEmail === false);
+    node.setAttribute("data-html-card", SETTINGS.htmlCard || "card");
+  }
+
+  /** Settings that apply to the whole message document. */
+  function applyDocumentSettings(s) {
+    const root = document.documentElement;
+    root.classList.add("thunder-theme");
+    root.classList.toggle("thunder-theme-proportional", !!s.plainTextProportional);
+    if (s.fontStack) root.style.setProperty("--tt-font", s.fontStack);
+    root.style.setProperty("--tt-accent", s.systemAccent ? "AccentColor" : s.accent || "#187df6");
+    root.style.setProperty("--tt-body-size", `${s.bodySize || 14}px`);
+    if (s.readingWidth > 0) root.style.setProperty("--tt-reading-width", `${s.readingWidth}px`);
+    else root.style.removeProperty("--tt-reading-width");
   }
 
   class Conversation {
@@ -457,6 +482,24 @@
       this.data = data;
       this.settings = data.settings;
       this.bodies = new Map();
+      this.renderers = new Map();
+    }
+
+    /** Fills in the previews that the first response didn't include. */
+    async loadSnippets() {
+      const missing = this.data.messages.filter((m) => m.snippet == null && m.id !== this.data.currentId).map((m) => m.id);
+      if (!missing.length) return;
+      let out;
+      try {
+        out = await send({ cmd: "tt:snippets", ids: missing });
+      } catch {
+        return;
+      }
+      for (const m of this.data.messages) {
+        if (out?.[m.id] == null) continue;
+        m.snippet = out[m.id];
+        this.renderers.get(m.id)?.();
+      }
     }
 
     mount() {
@@ -476,7 +519,7 @@
       const firstUnreadIdx = older.findIndex(expand);
       // Se muestran siempre el primero y los dos últimos; el resto contraído en
       // un grupo, salvo los no leídos.
-      const collapsible = older.length > 4;
+      const collapsible = older.length > (this.settings.groupAfter || 4);
       let group = [];
       const flushGroup = () => {
         if (!group.length) return;
@@ -517,6 +560,7 @@
 
       this.place();
       this.scroll();
+      this.loadSnippets();
     }
 
     host(id) {
@@ -610,6 +654,7 @@
       const head = el("div", { class: "head" });
       const render = () => head.replaceChildren(...this.headParts(m, { collapsed: wrap.classList.contains("collapsed"), current: false }));
       render();
+      this.renderers.set(m.id, render);
       const body = el("div", { class: "body", hidden: !expanded });
       wrap.append(head, body);
       const open = async () => {
@@ -658,7 +703,7 @@
       const isHtml = body.html != null;
       const draw = (allowRemote) => {
         // Cada cuerpo en su propio shadow root: su CSS no sale de ahí.
-        const host = el("div", { class: `mail ${isHtml ? "html" : "plain"}` });
+        const host = el("div", { class: `mail ${isHtml ? "html" : "plain"}${SETTINGS.htmlCard === "asis" ? " asis" : ""}` });
         const root = host.attachShadow({ mode: "open" });
         const base = document.createElement("style");
         base.textContent = MAIL_CSS;
@@ -713,17 +758,18 @@
   /** El cuerpo se oculta hasta montar la vista para evitar saltos (ver message.css). */
   const reveal = () => document.documentElement.classList.add("thunder-theme-ready");
 
+  // At document_start: the request goes out while the message is still parsing.
+  const dataPromise = send({ cmd: "tt:conversation" }).catch(() => null);
+  const domReady = new Promise((resolve) => {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", resolve, { once: true });
+    else resolve();
+  });
+
   async function start() {
-    let data;
-    try {
-      data = await send({ cmd: "tt:conversation" });
-    } catch {
-      reveal();
-      return;
-    }
+    const [data] = await Promise.all([dataPromise, domReady]);
     if (!data || !document.body) return reveal();
-    if (data.settings?.plainTextProportional) document.documentElement.classList.add("thunder-theme-proportional");
-    document.documentElement.classList.add("thunder-theme");
+    SETTINGS = data.settings || {};
+    applyDocumentSettings(SETTINGS);
 
     if (data.enabled && data.messages?.length > 1) {
       try {
@@ -739,10 +785,8 @@
         console.error("Thunder Theme:", e);
       }
     }
-    // Tras montar, se coloca la vista donde toca antes de mostrarla.
-    requestAnimationFrame(() => requestAnimationFrame(reveal));
+    reveal();
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
-  else start();
+  start();
 })();

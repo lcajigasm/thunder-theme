@@ -44,19 +44,34 @@ Light and dark mode follow the system automatically.
 - If the list text looks small, raise Thunderbird's font size: **View → Font size** (⌘+). Card heights adjust to it.
 - **Settings → General → Message list → Name only**, so the sender appears as "Ana García" and not "Ana García \<ana@…>".
 
-Options are under Add-ons → Thunder Theme → Preferences:
-- turn the conversation view on or off;
-- automatically open unread messages;
-- hide quoted text;
-- show plain text in a proportional font.
+## Settings
+
+Open **Add-ons and Themes → Thunder Theme → Preferences**. Changes apply instantly, and a live preview shows the message list as you change it.
+
+| Section | Options |
+| --- | --- |
+| Appearance | Accent colour (palette or any colour), use the macOS accent colour, custom font |
+| Message list | Avatars on/off and shape (circle or rounded), selection (filled or tinted), unread indicator (dot and bold, dot only, bold only), label shape (rectangle or pill), separator lines, star and menu only on hover, folder icons (colour, accent or grey) |
+| Conversation | Conversation view on/off, open unread messages automatically, hide quoted text, group earlier read messages from N messages, show the address next to the name, relative or full dates |
+| Reading | Message text size, maximum reading width, proportional font for plain text, HTML mail in dark mode (light card or unchanged) |
+
+**Reset to defaults** goes back to the original look.
+
+## Automatic updates
+
+Like Thunder Tags, the manifest has an `update_url` pointing to `releases/latest/download/updates.json`. Each release publishes that file with the `.xpi` link and its SHA-256 hash. Thunderbird checks for updates about once a day and installs them when **Allow automatic updates** is on. To update right away, use **⚙ → Check for Updates**.
+
+Thunderbird downloads updates without signing in, so this only works while the repository's releases are public.
+
+Versions before 0.2.0 don't know where to look for updates, so they need one last manual install.
 
 ## CI and releases
 
 The GitHub Actions workflow (`.github/workflows/build.yml`) runs on every push and pull request:
 - static checks (`scripts/check.sh`);
-- packaging of the `.xpi`, uploaded as the `thunder-theme-xpi` artifact.
+- packaging of the `.xpi` and `updates.json`, uploaded as the `thunder-theme-xpi` artifact.
 
-To publish a version, bump `version` in `manifest.json` and push a matching tag (for example `v0.1.0`). The workflow creates a GitHub release with `thunder-theme.xpi` attached.
+To publish a version, bump `version` in `manifest.json` and push a matching tag (for example `v0.1.0`). The workflow creates a GitHub release with `thunder-theme.xpi` and `updates.json` attached.
 
 ## How it works
 
@@ -75,10 +90,11 @@ The styles and the patch depend on Thunderbird's internal markup. It was tested 
 
 ## Debugging
 
-The `extensions.thunder-theme.debug = true` preference writes traces to stdout, prefixed with `THUNDER-THEME:`. With `extensions.thunder-theme.selftest = true`, the first row of the list is selected 6 seconds after opening it; this is used for automated tests.
+The `extensions.thunder-theme.debug = true` preference writes traces to stdout, prefixed with `THUNDER-THEME:`. With `extensions.thunder-theme.selftest = true`, the automated test opens a single message and then the first row of the list (a thread), as a click would. It records the window frame by frame to measure flicker: PNG frames go to the folder in `extensions.thunder-theme.selftest.dir`, and per-frame metrics go to stdout. `extensions.thunder-theme.selftest.settings` (JSON) applies settings, and `extensions.thunder-theme.selftest.options` opens the settings page.
 
 ## Known limitations
 
+- When labels don't fit on the card, only the ones that fit are shown; hovering shows them all.
 - Thunderbird doesn't store message previews, so the message list has no preview line. The third row of the card holds the thread count and the labels.
 - Mimestream's "dark mode reformatting" of HTML mail is not implemented. In dark mode, HTML messages in the thread are shown on a white card.
 - The message you have selected uses Thunderbird's own rendering, so it keeps its remote-content protection, attachments and other features. The other messages in the thread are rendered by the extension.

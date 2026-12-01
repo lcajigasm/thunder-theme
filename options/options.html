@@ -2,20 +2,183 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <style>
-    :root { color-scheme: light dark; font: 13px/1.5 -apple-system, system-ui, sans-serif; }
-    body { margin: 16px; max-width: 560px; }
-    label { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0; }
-    input { margin-top: 3px; }
-    p { color: color-mix(in srgb, CanvasText 60%, Canvas); }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="optTitle"></title>
+  <link rel="stylesheet" href="options.css">
 </head>
 <body>
-  <label><input type="checkbox" data-key="conversation"><span data-i18n="optConversation"></span></label>
-  <label><input type="checkbox" data-key="expandUnread"><span data-i18n="optExpandUnread"></span></label>
-  <label><input type="checkbox" data-key="foldQuotes"><span data-i18n="optFoldQuotes"></span></label>
-  <label><input type="checkbox" data-key="plainTextProportional"><span data-i18n="optPlainText"></span></label>
-  <p data-i18n="optTip"></p>
-  <script src="options.js"></script>
+  <header class="top">
+    <div>
+      <h1 data-i18n="optTitle"></h1>
+      <p class="lead" data-i18n="optLead"></p>
+    </div>
+    <button type="button" id="reset" class="ghost" data-i18n="optReset"></button>
+  </header>
+
+  <main class="layout">
+    <div class="settings">
+      <section>
+        <h2 data-i18n="secAppearance"></h2>
+        <div class="row">
+          <div class="label"><span data-i18n="optAccent"></span><small data-i18n="optAccentHint"></small></div>
+          <div class="control swatches" id="swatches">
+            <input type="color" data-key="accent" aria-label="accent">
+          </div>
+        </div>
+        <label class="row">
+          <div class="label"><span data-i18n="optSystemAccent"></span></div>
+          <input type="checkbox" class="switch" data-key="systemAccent">
+        </label>
+        <div class="row">
+          <div class="label"><span data-i18n="optFont"></span><small data-i18n="optFontHint"></small></div>
+          <input type="text" data-key="font" data-i18n-placeholder="optFontPlaceholder" spellcheck="false">
+        </div>
+      </section>
+
+      <section>
+        <h2 data-i18n="secList"></h2>
+        <label class="row">
+          <div class="label"><span data-i18n="optAvatars"></span></div>
+          <input type="checkbox" class="switch" data-key="avatars">
+        </label>
+        <div class="row">
+          <div class="label"><span data-i18n="optAvatarShape"></span></div>
+          <div class="segmented" data-key="avatarShape">
+            <button type="button" value="circle" data-i18n="valCircle"></button>
+            <button type="button" value="rounded" data-i18n="valRounded"></button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="label"><span data-i18n="optSelection"></span></div>
+          <div class="segmented" data-key="selection">
+            <button type="button" value="filled" data-i18n="valFilled"></button>
+            <button type="button" value="tinted" data-i18n="valTinted"></button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="label"><span data-i18n="optUnread"></span></div>
+          <div class="segmented" data-key="unread">
+            <button type="button" value="dotBold" data-i18n="valDotBold"></button>
+            <button type="button" value="dot" data-i18n="valDot"></button>
+            <button type="button" value="bold" data-i18n="valBold"></button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="label"><span data-i18n="optChipShape"></span><small data-i18n="optChipHint"></small></div>
+          <div class="segmented" data-key="chipShape">
+            <button type="button" value="rect" data-i18n="valRect"></button>
+            <button type="button" value="pill" data-i18n="valPill"></button>
+          </div>
+        </div>
+        <label class="row">
+          <div class="label"><span data-i18n="optSeparators"></span></div>
+          <input type="checkbox" class="switch" data-key="separators">
+        </label>
+        <label class="row">
+          <div class="label"><span data-i18n="optHoverActions"></span></div>
+          <input type="checkbox" class="switch" data-key="hoverActions">
+        </label>
+        <div class="row">
+          <div class="label"><span data-i18n="optSidebarIcons"></span></div>
+          <div class="segmented" data-key="sidebarIcons">
+            <button type="button" value="color" data-i18n="valColor"></button>
+            <button type="button" value="accent" data-i18n="valAccent"></button>
+            <button type="button" value="mono" data-i18n="valMono"></button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 data-i18n="secConversation"></h2>
+        <label class="row">
+          <div class="label"><span data-i18n="optConversation"></span></div>
+          <input type="checkbox" class="switch" data-key="conversation">
+        </label>
+        <label class="row">
+          <div class="label"><span data-i18n="optExpandUnread"></span></div>
+          <input type="checkbox" class="switch" data-key="expandUnread">
+        </label>
+        <label class="row">
+          <div class="label"><span data-i18n="optFoldQuotes"></span></div>
+          <input type="checkbox" class="switch" data-key="foldQuotes">
+        </label>
+        <div class="row">
+          <div class="label"><span data-i18n="optGroupAfter"></span><small data-i18n="optGroupAfterHint"></small></div>
+          <div class="range"><input type="range" min="2" max="20" step="1" data-key="groupAfter"><output data-for="groupAfter"></output></div>
+        </div>
+        <label class="row">
+          <div class="label"><span data-i18n="optShowEmail"></span></div>
+          <input type="checkbox" class="switch" data-key="showEmail">
+        </label>
+        <div class="row">
+          <div class="label"><span data-i18n="optDateStyle"></span></div>
+          <div class="segmented" data-key="dateStyle">
+            <button type="button" value="relative" data-i18n="valRelative"></button>
+            <button type="button" value="absolute" data-i18n="valAbsolute"></button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 data-i18n="secReading"></h2>
+        <div class="row">
+          <div class="label"><span data-i18n="optBodySize"></span></div>
+          <div class="range"><input type="range" min="11" max="20" step="1" data-key="bodySize"><output data-for="bodySize"></output></div>
+        </div>
+        <div class="row">
+          <div class="label"><span data-i18n="optReadingWidth"></span><small data-i18n="optReadingWidthHint"></small></div>
+          <div class="range"><input type="range" min="0" max="1400" step="20" data-key="readingWidth"><output data-for="readingWidth"></output></div>
+        </div>
+        <label class="row">
+          <div class="label"><span data-i18n="optPlainText"></span></div>
+          <input type="checkbox" class="switch" data-key="plainTextProportional">
+        </label>
+        <div class="row">
+          <div class="label"><span data-i18n="optHtmlCard"></span><small data-i18n="optHtmlCardHint"></small></div>
+          <div class="segmented" data-key="htmlCard">
+            <button type="button" value="card" data-i18n="valCard"></button>
+            <button type="button" value="asis" data-i18n="valAsIs"></button>
+          </div>
+        </div>
+      </section>
+
+      <p class="tip" data-i18n="optTip"></p>
+    </div>
+
+    <aside class="preview-wrap">
+      <h2 data-i18n="secPreview"></h2>
+      <div class="preview" id="preview">
+        <div class="pv-row selected">
+          <span class="pv-dot"></span>
+          <span class="pv-avatar" style="--c:#34a77d">AG</span>
+          <div class="pv-text">
+            <div class="pv-line"><b class="pv-sender">Ana García</b><span class="pv-date">10:42</span></div>
+            <div class="pv-subject">Propuesta de rediseño</div>
+            <div class="pv-chips"><span class="pv-chip" style="--chip:#2da2bb">🛟 Helpdesk</span><span class="pv-chip" style="--chip:#fb4c2f">⚠️ Pendiente</span></div>
+          </div>
+        </div>
+        <div class="pv-row unread">
+          <span class="pv-dot"></span>
+          <span class="pv-avatar" style="--c:#5e81f4">MR</span>
+          <div class="pv-text">
+            <div class="pv-line"><b class="pv-sender">Marta Ruiz</b><span class="pv-date">9:15</span></div>
+            <div class="pv-subject">Re: Agenda del jueves</div>
+            <div class="pv-chips"><span class="pv-chip" style="--chip:#16a765">👥 Gestión</span></div>
+          </div>
+        </div>
+        <div class="pv-row">
+          <span class="pv-dot"></span>
+          <span class="pv-avatar" style="--c:#e0773c">HM</span>
+          <div class="pv-text">
+            <div class="pv-line"><b class="pv-sender">Hugo Meana</b><span class="pv-date">Ayer</span></div>
+            <div class="pv-subject">Webhooks de Zendesk</div>
+            <div class="pv-chips"></div>
+          </div>
+        </div>
+      </div>
+      <p class="saved" id="saved" data-i18n="optSaved" hidden></p>
+    </aside>
+  </main>
+  <script type="module" src="options.js"></script>
 </body>
 </html>

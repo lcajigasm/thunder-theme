@@ -1,32 +1,29 @@
 // Thunder Theme: aspecto inspirado en Mimestream y vista de conversación.
 
-const DEFAULTS = {
-  conversation: true, // vista de conversación al abrir un hilo
-  expandUnread: true, // desplegar los mensajes no leídos del hilo
-  foldQuotes: true, // ocultar el texto citado tras un botón «•••»
-  plainTextProportional: true, // texto plano con fuente proporcional
-};
+import { normalize, chromePayload, fontStack } from "./shared/settings.js";
 
 async function getSettings() {
   const stored = await browser.storage.local.get("settings");
-  return { ...DEFAULTS, ...(stored.settings || {}) };
+  return normalize(stored.settings || {});
 }
 
-async function init() {
+async function pushSettings() {
   try {
-    // Los estilos los carga la parte privilegiada al arrancar.
     const settings = await getSettings();
-    await browser.ThunderTheme.setOptions({ conversation: settings.conversation });
+    await browser.ThunderTheme.setOptions(chromePayload(settings));
   } catch (e) {
-    console.error("Thunder Theme: no se pudo iniciar", e);
+    console.error("Thunder Theme: no se pudieron aplicar los ajustes", e);
   }
 }
 
-browser.storage.onChanged.addListener(async (changes) => {
-  if (!changes.settings) return;
-  const settings = await getSettings();
-  await browser.ThunderTheme.setOptions({ conversation: settings.conversation });
+browser.storage.onChanged.addListener((changes) => {
+  if (changes.settings) pushSettings();
 });
+
+/** Ajustes que necesita la vista de conversación dentro del mensaje. */
+function displaySettings(s) {
+  return { ...s, fontStack: fontStack(s) };
+}
 
 // ------------------------------------------------------------ Conversaciones
 
@@ -54,6 +51,21 @@ function snippetFrom(parts) {
     }
   }
   return text.replace(/\s+/g, " ").trim().slice(0, 240);
+}
+
+const snippetCache = new Map();
+
+async function snippetOf(id) {
+  if (snippetCache.has(id)) return snippetCache.get(id);
+  let snippet = "";
+  try {
+    snippet = (await bodyOf(id)).snippet;
+  } catch {
+    // No preview.
+  }
+  if (snippetCache.size > 2000) snippetCache.clear();
+  snippetCache.set(id, snippet);
+  return snippet;
 }
 
 async function bodyOf(id) {
@@ -114,7 +126,7 @@ function summarize(m) {
 }
 
 async function conversationFor(tab) {
-  const settings = await getSettings();
+  const settings = displaySettings(await getSettings());
   // With a collapsed thread selected, messageDisplay reports every message in
   // it; the privileged part returns the one actually being shown.
   let current = null;
@@ -145,19 +157,13 @@ async function conversationFor(tab) {
   await browser.ThunderTheme.setConversationMode(tab.id, enabled);
   if (!enabled) return { enabled: false, settings, currentId: current.id };
 
-  const messages = await Promise.all(
-    thread.map(async (m) => {
-      const out = summarize(m);
-      if (m.id !== current.id) {
-        try {
-          out.snippet = (await bodyOf(m.id)).snippet;
-        } catch {
-          out.snippet = "";
-        }
-      }
-      return out;
-    })
-  );
+  // Previews come in a separate request (tt:snippets) so the view is not held
+  // back: here only the ones already cached.
+  const messages = thread.map((m) => {
+    const out = summarize(m);
+    if (snippetCache.has(m.id)) out.snippet = snippetCache.get(m.id);
+    return out;
+  });
   return { enabled: true, settings, currentId: current.id, messages };
 }
 
@@ -165,6 +171,11 @@ async function handle(msg, sender) {
   switch (msg?.cmd) {
     case "tt:conversation":
       return conversationFor(sender.tab);
+    case "tt:snippets": {
+      const out = {};
+      await Promise.all((msg.ids || []).map(async (id) => (out[id] = await snippetOf(id))));
+      return out;
+    }
     case "tt:body": {
       const body = await bodyOf(msg.id);
       body.html = await inlineImages(msg.id, body.html);
@@ -193,6 +204,8 @@ async function handle(msg, sender) {
       return null;
     case "tt:settings":
       return getSettings();
+    case "tt:openOptions":
+      return browser.runtime.openOptionsPage();
     default:
       return undefined;
   }
@@ -203,4 +216,16 @@ browser.runtime.onMessage.addListener((msg, sender) => {
   return handle(msg, sender);
 });
 
-init();
+async function start() {
+  // Automated tests only (pref extensions.thunder-theme.selftest).
+  try {
+    const test = await browser.ThunderTheme.getTestConfig();
+    if (test?.settings) await browser.storage.local.set({ settings: test.settings });
+    if (test?.openOptions) browser.runtime.openOptionsPage();
+  } catch (e) {
+    console.error("Thunder Theme: test", e);
+  }
+  await pushSettings();
+}
+
+start();

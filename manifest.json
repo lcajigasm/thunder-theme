@@ -2,12 +2,13 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "description": "__MSG_extDescription__",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "default_locale": "es",
   "browser_specific_settings": {
     "gecko": {
       "id": "thunder-theme@thunder-theme.local",
-      "strict_min_version": "128.0"
+      "strict_min_version": "128.0",
+      "update_url": "https://github.com/luisdrsim/thunder-theme/releases/latest/download/updates.json"
     }
   },
   "icons": {
@@ -29,7 +30,8 @@
   "message_display_scripts": [
     {
       "js": ["display/conversation.js"],
-      "css": ["display/message.css"]
+      "css": ["display/message.css"],
+      "run_at": "document_start"
     }
   ],
   "experiment_apis": {
@@ -45,6 +47,6 @@
   },
   "options_ui": {
     "page": "options/options.html",
-    "open_in_tab": false
+    "open_in_tab": true
   }
 }

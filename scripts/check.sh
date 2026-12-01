@@ -2,7 +2,7 @@
 # Static checks: JS syntax, valid JSON, and locales with the same keys.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-for f in background.js display/*.js experiments/theme/*.js options/*.js; do
+for f in background.js display/*.js experiments/theme/*.js options/*.js shared/*.js; do
   node --check "$f"
 done
 for f in manifest.json experiments/theme/schema.json _locales/*/messages.json; do

@@ -4,16 +4,23 @@
 html.thunder-theme body {
   margin: 0;
   padding: 4px 20px 24px;
+  max-width: var(--tt-reading-width, none);
+  box-sizing: border-box;
 }
 
 /* Plain text in SF Pro instead of monospace, at reading size. */
 html.thunder-theme-proportional :is(.moz-text-plain, .moz-text-flowed),
 html.thunder-theme-proportional :is(.moz-text-plain, .moz-text-flowed) pre,
 html.thunder-theme-proportional pre.moz-quote-pre {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif !important;
-  font-size: 14px !important;
+  font-family: var(--tt-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif) !important;
+  font-size: var(--tt-body-size, 14px) !important;
   line-height: 1.5 !important;
   white-space: pre-wrap !important;
+}
+
+/* HTML mail: the setting's size, unless the email sets its own. */
+html.thunder-theme .moz-text-html {
+  font-size: var(--tt-body-size, 14px);
 }
 
 html.thunder-theme :is(.moz-text-plain, .moz-text-flowed) blockquote[type="cite"],
@@ -53,15 +60,10 @@ html.thunder-theme :is(#thunder-theme-before, #thunder-theme-header, #thunder-th
 }
 
 /* Hide the body until the conversation is built, to avoid jumps. If the
-   script doesn't respond, the animation shows it anyway after 1.5 s. */
+   script doesn't respond, the animation shows it anyway after 0.5 s. */
 html:not(.thunder-theme-ready) body {
   opacity: 0;
-  animation: thunder-theme-reveal 0s 1.5s forwards;
-}
-
-html.thunder-theme-ready body {
-  opacity: 1;
-  transition: opacity 90ms ease-out;
+  animation: thunder-theme-reveal 0s 0.5s forwards;
 }
 
 @keyframes thunder-theme-reveal {

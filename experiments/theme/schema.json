@@ -23,6 +23,13 @@
         "parameters": [{ "name": "messageId", "type": "integer" }]
       },
       {
+        "name": "getTestConfig",
+        "type": "function",
+        "async": true,
+        "description": "Automated tests only: settings and actions from preferences.",
+        "parameters": []
+      },
+      {
         "name": "getDisplayedMessage",
         "type": "function",
         "async": true,

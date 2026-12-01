@@ -67,5 +67,152 @@
   },
   "optTip": {
     "message": "Consejos: usa la vista de tarjetas con 3 filas y los hilos agrupados (Vista → Ordenar por → Agrupados por hilo). En Ajustes → General → Lista de mensajes, elige «Solo nombre» para ver el remitente como en Mimestream."
+  },
+  "optLead": {
+    "message": "Personaliza el aspecto de Thunderbird y la vista de conversación. Los cambios se aplican al momento."
+  },
+  "optReset": {
+    "message": "Restablecer valores"
+  },
+  "secAppearance": {
+    "message": "Apariencia"
+  },
+  "secList": {
+    "message": "Lista de mensajes"
+  },
+  "secConversation": {
+    "message": "Conversación"
+  },
+  "secReading": {
+    "message": "Lectura"
+  },
+  "secPreview": {
+    "message": "Vista previa"
+  },
+  "optAccent": {
+    "message": "Color de acento"
+  },
+  "optAccentHint": {
+    "message": "Selección, puntos de no leído, botones y enlaces"
+  },
+  "optSystemAccent": {
+    "message": "Usar el color de acento de macOS"
+  },
+  "optFont": {
+    "message": "Tipo de letra"
+  },
+  "optFontHint": {
+    "message": "Vacío = fuente del sistema (SF Pro)"
+  },
+  "optFontPlaceholder": {
+    "message": "Ej.: Inter, Helvetica Neue"
+  },
+  "optAvatars": {
+    "message": "Mostrar avatares"
+  },
+  "optAvatarShape": {
+    "message": "Forma del avatar"
+  },
+  "valCircle": {
+    "message": "Círculo"
+  },
+  "valRounded": {
+    "message": "Redondeado"
+  },
+  "optSelection": {
+    "message": "Selección"
+  },
+  "valFilled": {
+    "message": "Relleno"
+  },
+  "valTinted": {
+    "message": "Suave"
+  },
+  "optUnread": {
+    "message": "Indicador de no leído"
+  },
+  "valDotBold": {
+    "message": "Punto y negrita"
+  },
+  "valDot": {
+    "message": "Solo punto"
+  },
+  "valBold": {
+    "message": "Solo negrita"
+  },
+  "optChipShape": {
+    "message": "Forma de las etiquetas"
+  },
+  "optChipHint": {
+    "message": "Etiquetas de Gmail de Thunder Tags"
+  },
+  "valRect": {
+    "message": "Rectángulo"
+  },
+  "valPill": {
+    "message": "Píldora"
+  },
+  "optSeparators": {
+    "message": "Líneas separadoras entre mensajes"
+  },
+  "optHoverActions": {
+    "message": "Mostrar estrella y menú solo al pasar el ratón"
+  },
+  "optSidebarIcons": {
+    "message": "Iconos de carpetas"
+  },
+  "valColor": {
+    "message": "Color"
+  },
+  "valAccent": {
+    "message": "Acento"
+  },
+  "valMono": {
+    "message": "Gris"
+  },
+  "optGroupAfter": {
+    "message": "Agrupar mensajes leídos anteriores"
+  },
+  "optGroupAfterHint": {
+    "message": "A partir de este número se muestran como «N mensajes más»"
+  },
+  "optShowEmail": {
+    "message": "Mostrar la dirección junto al nombre"
+  },
+  "optDateStyle": {
+    "message": "Fechas"
+  },
+  "valRelative": {
+    "message": "Relativas (Hoy, Ayer)"
+  },
+  "valAbsolute": {
+    "message": "Completas"
+  },
+  "optBodySize": {
+    "message": "Tamaño del texto del mensaje"
+  },
+  "optReadingWidth": {
+    "message": "Ancho máximo de lectura"
+  },
+  "optReadingWidthHint": {
+    "message": "Para pantallas anchas"
+  },
+  "valFull": {
+    "message": "Completo"
+  },
+  "optHtmlCard": {
+    "message": "Correos HTML en modo oscuro"
+  },
+  "optHtmlCardHint": {
+    "message": "En la conversación"
+  },
+  "valCard": {
+    "message": "Tarjeta clara"
+  },
+  "valAsIs": {
+    "message": "Sin cambios"
+  },
+  "optSaved": {
+    "message": "Guardado"
   }
 }
