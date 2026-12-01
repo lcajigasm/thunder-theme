@@ -7,7 +7,9 @@ Thunderbird extension that gives the client a look inspired by **Mimestream** an
 **Message list (cards view)**
 - System font (SF Pro). Flat rows separated by thin lines that start where the text starts.
 - Rounded selection: the accent blue with white text when the list has focus, grey when it doesn't.
+- A round avatar with the sender's initials, in a colour that stays the same for each sender.
 - A blue dot marks unread messages (Thunderbird's green dot and yellow star are gone).
+- The "more" menu and the empty star only appear on hover or selection, as in Mimestream.
 - The thread count is a quiet grey pill, and the star is gold.
 - The Gmail label chips from Thunder Tags become small rectangles with soft corners, in their Gmail colours.
 
@@ -39,6 +41,7 @@ Light and dark mode follow the system automatically.
 ### Recommended settings for the full Mimestream look
 - **View → Message List Layout → Cards**, with **3 rows**. This is under **Display options** in the header of the message list.
 - **View → Sort by → Threaded**, with threads collapsed.
+- If the list text looks small, raise Thunderbird's font size: **View → Font size** (⌘+). Card heights adjust to it.
 - **Settings → General → Message list → Name only**, so the sender appears as "Ana García" and not "Ana García \<ana@…>".
 
 Options are under Add-ons → Thunder Theme → Preferences:
@@ -72,7 +75,7 @@ The styles and the patch depend on Thunderbird's internal markup. It was tested 
 
 ## Debugging
 
-The `extensions.thunder-theme.debug = true` preference writes traces to stdout, prefixed with `THUNDER-THEME:`.
+The `extensions.thunder-theme.debug = true` preference writes traces to stdout, prefixed with `THUNDER-THEME:`. With `extensions.thunder-theme.selftest = true`, the first row of the list is selected 6 seconds after opening it; this is used for automated tests.
 
 ## Known limitations
 

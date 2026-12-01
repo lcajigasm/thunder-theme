@@ -51,3 +51,19 @@ html.thunder-theme :is(#thunder-theme-before, #thunder-theme-header, #thunder-th
     display: none !important;
   }
 }
+
+/* Hide the body until the conversation is built, to avoid jumps. If the
+   script doesn't respond, the animation shows it anyway after 1.5 s. */
+html:not(.thunder-theme-ready) body {
+  opacity: 0;
+  animation: thunder-theme-reveal 0s 1.5s forwards;
+}
+
+html.thunder-theme-ready body {
+  opacity: 1;
+  transition: opacity 90ms ease-out;
+}
+
+@keyframes thunder-theme-reveal {
+  to { opacity: 1; }
+}

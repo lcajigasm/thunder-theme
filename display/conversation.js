@@ -162,45 +162,29 @@
   function foldQuotes(body, makeToggle) {
     if (!body || body.dataset.ttFolded) return;
     const doc = body.ownerDocument;
+    const skip = `#${BEFORE_ID}, #${AFTER_ID}, #${HEADER_ID}, #thunder-tags-bar`;
     const first = [...body.querySelectorAll(QUOTE_SELECTOR)].find(
-      (n) => !n.parentElement?.closest(QUOTE_SELECTOR) && !n.closest(`#${BEFORE_ID}, #${AFTER_ID}, #${HEADER_ID}`)
+      (n) => !n.parentElement?.closest(QUOTE_SELECTOR) && !n.closest(skip)
     );
     if (!first) return;
-    // Texto anterior a la cita.
-    const range = doc.createRange();
-    range.setStart(body, 0);
-    range.setEndBefore(first);
-    if (range.toString().replace(/\s+/g, "").length < 2) return;
 
-    // La cita y lo que le sigue en su mismo nivel (respuestas de Outlook y
-    // Thunderbird ponen la cabecera de la cita y el texto como hermanos).
+    // Texto propio antes de la cita (sin la franja de etiquetas ni la vista de
+    // conversación). Sin texto propio, por ejemplo en un reenvío, no se pliega.
+    let own = "";
+    const walker = doc.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (first.contains(n) || first.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING) break;
+      if (!n.parentElement?.closest(skip)) own += n.nodeValue;
+      if (own.replace(/\s+/g, "").length >= 2) break;
+    }
+    if (own.replace(/\s+/g, "").length < 2) return;
+
+    // La cita y lo que le sigue en su mismo nivel: Outlook y Thunderbird ponen
+    // la cabecera de la cita y el texto citado como hermanos. Nunca se oculta
+    // un antepasado, que podría contener el texto de la respuesta.
     const hidden = [];
-    let node = first;
-    while (node && node !== body) {
-      let sib = node;
-      while (sib) {
-        if (sib.nodeType === 1 && !sib.matches?.(`#${AFTER_ID}, #thunder-tags-bar`)) hidden.push(sib);
-        sib = sib.nextElementSibling;
-      }
-      // Solo sube si la cita es el último bloque con contenido de su padre.
-      const parent = node.parentElement;
-      if (!parent || parent === body) break;
-      let after = parent.nextSibling;
-      let trailing = false;
-      while (after) {
-        if ((after.textContent || "").trim()) trailing = true;
-        after = after.nextSibling;
-      }
-      if (trailing) break;
-      node = parent;
-      // Al subir, lo ya recorrido queda dentro del padre: se sigue desde él.
-      hidden.length = 0;
-      sib = node;
-      while (sib) {
-        if (sib.nodeType === 1 && !sib.matches?.(`#${AFTER_ID}, #thunder-tags-bar`)) hidden.push(sib);
-        sib = sib.nextElementSibling;
-      }
-      break;
+    for (let sib = first; sib; sib = sib.nextElementSibling) {
+      if (!sib.matches(skip)) hidden.push(sib);
     }
     if (!hidden.length) return;
     body.dataset.ttFolded = "1";
@@ -726,14 +710,18 @@
 
   // ------------------------------------------------------------ Arranque
 
+  /** El cuerpo se oculta hasta montar la vista para evitar saltos (ver message.css). */
+  const reveal = () => document.documentElement.classList.add("thunder-theme-ready");
+
   async function start() {
     let data;
     try {
       data = await send({ cmd: "tt:conversation" });
     } catch {
+      reveal();
       return;
     }
-    if (!data || !document.body) return;
+    if (!data || !document.body) return reveal();
     if (data.settings?.plainTextProportional) document.documentElement.classList.add("thunder-theme-proportional");
     document.documentElement.classList.add("thunder-theme");
 
@@ -751,6 +739,8 @@
         console.error("Thunder Theme:", e);
       }
     }
+    // Tras montar, se coloca la vista donde toca antes de mostrarla.
+    requestAnimationFrame(() => requestAnimationFrame(reveal));
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });

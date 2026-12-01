@@ -115,10 +115,20 @@ function summarize(m) {
 
 async function conversationFor(tab) {
   const settings = await getSettings();
-  const shown = await browser.messageDisplay.getDisplayedMessages(tab.id);
-  const list = shown?.messages || shown || [];
-  if (list.length !== 1) return { enabled: false, settings };
-  const current = list[0];
+  // With a collapsed thread selected, messageDisplay reports every message in
+  // it; the privileged part returns the one actually being shown.
+  let current = null;
+  try {
+    current = await browser.ThunderTheme.getDisplayedMessage(tab.id);
+  } catch (e) {
+    console.error("Thunder Theme: mensaje mostrado", e);
+  }
+  if (!current) {
+    const shown = await browser.messageDisplay.getDisplayedMessages(tab.id);
+    const list = shown?.messages || shown || [];
+    if (list.length !== 1) return { enabled: false, settings };
+    current = list[0];
+  }
   if (!settings.conversation) {
     await browser.ThunderTheme.setConversationMode(tab.id, false);
     return { enabled: false, settings, currentId: current.id };

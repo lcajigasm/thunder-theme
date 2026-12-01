@@ -99,14 +99,21 @@ function applyToDocument(doc) {
   const parent = doc.head || doc.documentElement;
   if (style.parentNode !== parent || parent.lastElementChild !== style) parent.append(style);
   doc.documentElement.setAttribute(ROOT_ATTR, "true");
-  if (kind === "pane") patchPane(doc.defaultView);
+  if (kind === "pane") {
+    patchPane(doc.defaultView);
+    watchList(doc.defaultView);
+    selfTest(doc.defaultView);
+  }
 }
 
 function cleanDocument(doc) {
   doc.getElementById(STYLE_ID)?.remove();
   doc.documentElement?.removeAttribute(ROOT_ATTR);
   doc.documentElement?.removeAttribute(CONV_ATTR);
-  if (kindOf(doc) === "pane") unpatchPane(doc.defaultView);
+  if (kindOf(doc) === "pane") {
+    unpatchPane(doc.defaultView);
+    unwatchList(doc.defaultView);
+  }
 }
 
 /** Recorre recursivamente las ventanas y sus navegadores internos. */
@@ -200,6 +207,8 @@ function patchPane(win) {
         const threadIds = new Set(hdrs.map((h) => `${h.folder?.URI}|${h.threadId}`));
         if (threadIds.size === 1) {
           const latest = hdrs.reduce((a, b) => (b.date > a.date ? b : a));
+          // Compact header straight away, before the message loads, to avoid a jump.
+          win.messageBrowser?.contentDocument?.documentElement?.setAttribute(CONV_ATTR, "true");
           return this.displayMessage(latest.folder.getUriForMsg(latest));
         }
       }
@@ -208,6 +217,104 @@ function patchPane(win) {
     }
     return original.call(this, hdrs, ...rest);
   };
+}
+
+// ------------------------------------------------- List avatars
+
+const AVATAR_COLORS = ["#5e81f4", "#34a77d", "#e0773c", "#c25bd6", "#d8505f", "#3f9fbf", "#8a7cf0", "#b38a2e"];
+const listObservers = new WeakMap();
+
+function senderParts(text) {
+  const s = String(text || "").trim();
+  const m = s.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
+  if (m) return { name: m[1].trim() || m[2], key: m[2].trim().toLowerCase() };
+  return { name: s, key: s.toLowerCase() };
+}
+
+function initialsOf(name) {
+  const base = name.includes("@") ? name.split("@")[0] : name;
+  const words = base.replace(/[^\p{L}\p{N} ]+/gu, " ").trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return "?";
+  const letters = words.length > 1 ? words[0][0] + words[words.length - 1][0] : words[0].slice(0, 2);
+  return letters.toUpperCase();
+}
+
+function colorOf(key) {
+  let h = 0;
+  for (const ch of key) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+}
+
+function decorateRow(row) {
+  if (row?.nodeType !== 1 || !row.classList.contains("card-layout")) return;
+  const container = row.querySelector(".card-container");
+  if (!container) return;
+  let avatar = container.querySelector(":scope > .mt-avatar");
+  if ((row.dataset.properties || "").split(" ").includes("dummy")) {
+    avatar?.remove();
+    return;
+  }
+  const sender = row.querySelector(".sender")?.textContent || "";
+  if (!avatar) {
+    avatar = row.ownerDocument.createElement("div");
+    avatar.className = "mt-avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    const status = container.querySelector(":scope > .read-status-column");
+    if (status) status.after(avatar);
+    else container.prepend(avatar);
+  }
+  if (avatar.dataset.sender === sender) return;
+  avatar.dataset.sender = sender;
+  const { name, key } = senderParts(sender);
+  avatar.textContent = initialsOf(name);
+  avatar.style.setProperty("--mt-avatar-color", colorOf(key));
+}
+
+/** Automated test: select the first row of the list as a click would (pref extensions.thunder-theme.selftest). */
+function selfTest(win) {
+  if (!Services.prefs.getBoolPref("extensions.thunder-theme.selftest", false) || win.__ttSelfTest) return;
+  win.__ttSelfTest = true;
+  setTimeout(() => {
+    try {
+      win.threadTree.selectedIndex = 0;
+      win.threadTree.focus();
+      trace("selftest selected row 0; selected", win.gDBView?.numSelected);
+    } catch (e) {
+      trace("selftest error", e);
+    }
+  }, 6000);
+}
+
+function watchList(win) {
+  const doc = win.document;
+  const tree = doc.getElementById("threadTree");
+  if (!tree || listObservers.has(win)) return;
+  const observer = new win.MutationObserver((mutations) => {
+    try {
+      for (const m of mutations) {
+        if (m.type === "attributes") {
+          decorateRow(m.target);
+          continue;
+        }
+        for (const node of m.addedNodes) {
+          if (node.nodeType !== 1) continue;
+          if (node.classList.contains("card-layout")) decorateRow(node);
+          else node.querySelectorAll?.(".card-layout").forEach(decorateRow);
+        }
+      }
+    } catch (e) {
+      console.error("Thunder Theme (avatares):", e);
+    }
+  });
+  observer.observe(tree, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-properties"] });
+  listObservers.set(win, observer);
+  tree.querySelectorAll(".card-layout").forEach(decorateRow);
+}
+
+function unwatchList(win) {
+  listObservers.get(win)?.disconnect();
+  listObservers.delete(win);
+  win.document?.querySelectorAll(".mt-avatar").forEach((n) => n.remove());
 }
 
 function unpatchPane(win) {
@@ -385,8 +492,14 @@ var ThunderTheme = class extends ExtensionCommon.ExtensionAPI {
           const hdr = messages.get(messageId);
           if (!hdr) return [];
           const hdrs = await threadFor(hdr);
-          trace("thread", messageId, hdrs.length);
+          trace("thread", messageId, hdr.messageId, hdrs.length);
           return hdrs.map((h) => messages.convert(h)).filter(Boolean);
+        },
+        async getDisplayedMessage(tabId) {
+          const doc = aboutMessageFor(context, tabId);
+          const hdr = doc?.defaultView?.gMessage;
+          if (!hdr || !hdr.folder) return null;
+          return messages.convert(hdr);
         },
         async setConversationMode(tabId, on) {
           const doc = aboutMessageFor(context, tabId);

@@ -23,6 +23,13 @@
         "parameters": [{ "name": "messageId", "type": "integer" }]
       },
       {
+        "name": "getDisplayedMessage",
+        "type": "function",
+        "async": true,
+        "description": "Returns the message actually shown in the tab's message pane, or null.",
+        "parameters": [{ "name": "tabId", "type": "integer" }]
+      },
+      {
         "name": "setConversationMode",
         "type": "function",
         "async": true,

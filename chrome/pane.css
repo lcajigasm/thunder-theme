@@ -152,8 +152,8 @@
       border-radius: var(--mt-radius);
       /* Separator inset to the text column, hidden on hover and selection. */
       background-image: linear-gradient(var(--mt-sep), var(--mt-sep));
-      background-size: calc(100% - 24px) 1px;
-      background-position: 24px 100%;
+      background-size: calc(100% - var(--mt-text-inset, 24px)) 1px;
+      background-position: var(--mt-text-inset, 24px) 100%;
       background-repeat: no-repeat;
       color: var(--mt-fg);
     }
@@ -181,6 +181,27 @@
 
   & .card-container {
     padding-inline-end: 6px;
+    --mt-text-inset: 24px;
+
+    /* Avatar column between the unread dot and the text. */
+    &:has(> .mt-avatar) {
+      grid-template-columns: auto auto minmax(0, 1fr);
+      --mt-text-inset: 62px;
+    }
+
+    & > .mt-avatar {
+      align-self: center;
+      inline-size: var(--mt-avatar-size, 34px);
+      block-size: var(--mt-avatar-size, 34px);
+      margin-inline: 2px 10px;
+      border-radius: 50%;
+      background-color: var(--mt-avatar-color, #8e8e93);
+      color: #fff;
+      font: 600 calc(var(--mt-avatar-size, 34px) * 0.38) / var(--mt-avatar-size, 34px) var(--mt-font);
+      text-align: center;
+      letter-spacing: 0.02em;
+      user-select: none;
+    }
 
     & .sender {
       font-weight: 600;
@@ -189,11 +210,11 @@
     }
 
     & .subject {
-      font-size: 0.97rem;
+      font-size: 1rem;
     }
 
     & .date {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       color: var(--mt-fg-2);
       opacity: 1;
       font-variant-numeric: tabular-nums;
@@ -252,12 +273,28 @@
     }
   }
 
+  /* Two-row cards: smaller avatar. */
+  &.cards-row-compact .card-container > .mt-avatar {
+    --mt-avatar-size: 26px;
+  }
+
+  /* Like Mimestream: no "more" menu or empty star until hover or selection. */
+  & .card-layout:not(:hover, .selected) .tree-button-more,
+  & .card-layout:not(:hover, .selected, [data-properties~="flagged"]) .tree-button-flag {
+    visibility: hidden;
+  }
+
   /* Gold star when flagged. */
   & .card-layout[data-properties~="flagged"] .tree-button-flag {
     --thread-pane-flag-fill: var(--mt-star);
     --thread-pane-flag-stroke: var(--mt-star);
     opacity: 1;
   }
+}
+
+/* Avatars only exist in the cards view. */
+:root[thunder-theme] #threadTree:not([rows="thread-card"]) .mt-avatar {
+  display: none;
 }
 
 /* Table view: system font, accent selection, softer unread. */
