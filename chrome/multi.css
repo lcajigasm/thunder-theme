@@ -1,0 +1,26 @@
+/* Multi-message summary (shown when several messages are selected). */
+
+:root[thunder-theme] body {
+  font-family: var(--mt-font);
+  background: var(--mt-bg);
+  color: var(--mt-fg);
+}
+
+:root[thunder-theme] #heading,
+:root[thunder-theme] .heading {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+:root[thunder-theme] #message_list > li,
+:root[thunder-theme] .message {
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--mt-sep);
+  background: transparent;
+}
+
+:root[thunder-theme] .snippet,
+:root[thunder-theme] .date {
+  color: var(--mt-fg-2);
+}

@@ -1,0 +1,304 @@
+/* about:3pane — folder pane, message list (cards and table) and splitters. */
+
+:root[thunder-theme] {
+  font-family: var(--mt-font);
+  --selected-item-color: var(--mt-accent);
+  --selected-item-text-color: var(--mt-accent-text);
+  --sidebar-background-color: var(--mt-sidebar);
+  --sidebar-background: var(--mt-sidebar);
+  --tree-view-bg: var(--mt-bg);
+  --layout-background-0: var(--mt-bg);
+
+  /* Folder icons tinted blue, like SF Symbols in Mimestream's sidebar. */
+  --folder-color-folder: var(--mt-accent);
+  --folder-color-inbox: var(--mt-accent);
+  --folder-color-sent: #34a853;
+  --folder-color-draft: #8e8e93;
+  --folder-color-archive: #a2845e;
+  --folder-color-spam: #f2711c;
+  --folder-color-trash: #e5484d;
+  --folder-color-template: #8e8e93;
+  --folder-color-outbox: #8e8e93;
+  --folder-color-newsletter: #af52de;
+  --folder-color-folder-filter: #af52de;
+
+  --folderpane-unread-count-background: transparent;
+  --folderpane-unread-count-text: var(--mt-fg-2);
+  --folderpane-total-count-background: transparent;
+  --folderpane-total-count-text: var(--mt-fg-2);
+}
+
+/* ------------------------------------------------------------- Splitters */
+
+:root[thunder-theme] hr[is="pane-splitter"] {
+  border-color: var(--mt-divider) !important;
+}
+
+/* ------------------------------------------------------------- Folder pane */
+
+:root[thunder-theme] #folderPane {
+  background-color: var(--mt-sidebar);
+  border-inline-end: 1px solid var(--mt-divider);
+}
+
+:root[thunder-theme] #folderPaneHeaderBar {
+  background-color: var(--mt-sidebar);
+  border-color: transparent;
+}
+
+:root[thunder-theme] #folderTree {
+  padding-inline: 8px;
+
+  /* Account rows and mode headers as small grey section titles. */
+  & li[data-mode] > .mode-container,
+  & li[data-server-type] > .container > .name {
+    font-weight: 600;
+  }
+
+  & li[data-mode] > .mode-container .mode-name {
+    font-size: 0.85em;
+    color: var(--mt-fg-2);
+    font-weight: 600;
+  }
+
+  & li > .container {
+    border-radius: 6px !important;
+    border-color: transparent !important;
+    min-height: 26px;
+    color: var(--mt-fg);
+  }
+
+  & li:not(.selected) > .container:hover {
+    background-color: var(--mt-hover);
+  }
+
+  & li.selected > .container {
+    background-color: var(--mt-sidebar-select) !important;
+    color: var(--mt-fg) !important;
+  }
+
+  & li.unread > .container > .name {
+    font-weight: 600;
+  }
+
+  /* Counts as plain grey numbers on the right, macOS style. */
+  & .folder-count-badge {
+    background: transparent !important;
+    border: 0 !important;
+    color: var(--mt-fg-2) !important;
+    font-weight: 500 !important;
+    font-variant-numeric: tabular-nums;
+    padding-inline: 2px !important;
+  }
+}
+
+/* ------------------------------------------------------------- Message list */
+
+:root[thunder-theme] #threadPane {
+  background-color: var(--mt-bg);
+}
+
+:root[thunder-theme] #threadPaneHeaderBar {
+  background-color: var(--mt-bg);
+  border-bottom: 1px solid var(--mt-divider);
+
+  & #threadPaneFolderName {
+    font-weight: 700;
+    font-size: 1.15em;
+    color: var(--mt-fg);
+  }
+
+  & #threadPaneFolderCount,
+  & #threadPaneSelectedCount {
+    color: var(--mt-fg-2);
+    background: transparent;
+    border: 0;
+  }
+}
+
+:root[thunder-theme] #threadTree {
+  background-color: var(--mt-bg);
+  --tree-pane-background: var(--mt-bg);
+  --tree-card-background: var(--mt-bg);
+  --tree-card-border: transparent;
+  --tree-card-border-hover: transparent;
+  --tree-card-border-focus: transparent;
+  --tree-card-border-selected: transparent;
+  --tree-card-border-selected-unfocused: transparent;
+  --tree-card-background-current: var(--mt-hover);
+  --tree-card-background-selected: var(--mt-accent);
+  --tree-card-background-selected-current: var(--mt-accent);
+  --tree-card-background-current-unfocused: transparent;
+  --tree-card-background-selected-unfocused: var(--mt-select-unfocused);
+  --tree-card-background-selected-current-unfocused: var(--mt-select-unfocused);
+  --tree-card-background-selected-current-unfocused-hover: var(--mt-select-unfocused);
+  --listbox-focused-selected-bg: var(--mt-accent);
+  --listbox-selected-bg: var(--mt-select-unfocused);
+  --listbox-selected-color: var(--mt-accent-text);
+  --listbox-hover: var(--mt-hover);
+  --thread-line-color: color-mix(in srgb, var(--mt-fg-2) 50%, transparent);
+  --unread-color: var(--mt-accent);
+}
+
+/* Cards view: flat rows, inset hairline separators, rounded selection. */
+:root[thunder-theme] #threadTree[rows="thread-card"] {
+  padding-block: 4px;
+
+  & .card-layout > td {
+    padding-inline: 8px;
+
+    & > .card-container {
+      border: 0;
+      border-radius: var(--mt-radius);
+      /* Separator inset to the text column, hidden on hover and selection. */
+      background-image: linear-gradient(var(--mt-sep), var(--mt-sep));
+      background-size: calc(100% - 24px) 1px;
+      background-position: 24px 100%;
+      background-repeat: no-repeat;
+      color: var(--mt-fg);
+    }
+  }
+
+  & .card-layout:is(:hover, .selected, .current) > td > .card-container,
+  & .card-layout:has(+ .card-layout.selected) > td > .card-container {
+    background-image: none;
+  }
+
+  /* Focused selection: accent fill with white text, as in NSTableView. */
+  &:is(:focus, :focus-within) .card-layout.selected > td > .card-container {
+    color: var(--mt-accent-text);
+    --read-status-fill: var(--mt-accent-text);
+    --read-status-stroke: var(--mt-accent-text);
+
+    & .date,
+    & .thread-replies,
+    & .replies-icon,
+    & button {
+      color: var(--mt-accent-text) !important;
+      opacity: 0.9;
+    }
+  }
+
+  & .card-container {
+    padding-inline-end: 6px;
+
+    & .sender {
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: -0.005em;
+    }
+
+    & .subject {
+      font-size: 0.97rem;
+    }
+
+    & .date {
+      font-size: 0.88rem;
+      color: var(--mt-fg-2);
+      opacity: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    & .read-status-column {
+      inline-size: 14px;
+      display: flex;
+      justify-content: center;
+    }
+  }
+
+  & .card-layout:is(:focus, :focus-within, .selected) .card-container .date {
+    color: inherit;
+  }
+
+  /* Unread: blue dot (also for "new"), bolder sender and subject. */
+  & .card-layout[data-properties~="unread"] {
+    --read-status-display: inline-block;
+    --read-status-icon: var(--icon-dot);
+    --read-status-fill: var(--mt-accent);
+    --read-status-stroke: var(--mt-accent);
+
+    & .card-container .sender {
+      font-weight: 700;
+    }
+
+    & .card-container .subject {
+      font-weight: 600;
+      color: inherit;
+    }
+  }
+
+  & .card-layout[data-properties~="unread"][data-properties~="new"] {
+    --read-status-icon: var(--icon-dot);
+    --read-status-fill: var(--mt-accent);
+    --read-status-stroke: var(--mt-accent);
+  }
+
+  /* Thread count as a quiet grey pill. */
+  & .card-layout td button.twisty {
+    border-color: transparent !important;
+    background-color: color-mix(in srgb, var(--mt-fg) 7%, transparent);
+    border-radius: 5px;
+    opacity: 1;
+    color: var(--mt-fg-2);
+  }
+
+  & .card-layout[data-properties~="hasUnread"] td button.twisty {
+    background-color: color-mix(in srgb, var(--mt-accent) 14%, transparent);
+    color: var(--mt-accent);
+
+    &::before {
+      fill: var(--mt-accent);
+      stroke: var(--mt-accent);
+    }
+  }
+
+  /* Gold star when flagged. */
+  & .card-layout[data-properties~="flagged"] .tree-button-flag {
+    --thread-pane-flag-fill: var(--mt-star);
+    --thread-pane-flag-stroke: var(--mt-star);
+    opacity: 1;
+  }
+}
+
+/* Table view: system font, accent selection, softer unread. */
+:root[thunder-theme] #threadTree[rows="thread-row"] {
+  & .table-layout {
+    font-family: var(--mt-font);
+  }
+
+  & .table-layout[data-properties~="unread"] {
+    font-weight: 600;
+  }
+}
+
+/* ------------------------------------------------------------- Thunder Tags */
+/* Gmail label chips from the thunder-tags extension: Mimestream-style flat
+   rectangles with soft corners. Only presentation; its layout is untouched. */
+
+:root[thunder-theme] .tt-chips {
+  gap: 0 4px;
+  align-items: center;
+}
+
+:root[thunder-theme] .tt-chip {
+  border-radius: 4px !important;
+  padding: 0 6px !important;
+  font-size: 0.92em;
+  font-weight: 500 !important;
+  line-height: 1.45em;
+  height: 1.45em;
+  letter-spacing: 0.01em;
+}
+
+/* Native tag dots/labels, used when thunder-tags is not drawing chips. */
+:root[thunder-theme] thread-card-tags .tag-icon {
+  border-radius: 50%;
+}
+
+/* ------------------------------------------------------------- Message pane */
+
+:root[thunder-theme] #messagePane,
+:root[thunder-theme] #multiMessageBrowser,
+:root[thunder-theme] #messageBrowser {
+  background-color: var(--mt-bg);
+}

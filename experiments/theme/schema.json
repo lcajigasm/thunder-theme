@@ -1,0 +1,36 @@
+[
+  {
+    "namespace": "ThunderTheme",
+    "functions": [
+      {
+        "name": "setStyles",
+        "type": "function",
+        "async": true,
+        "description": "Sets the CSS injected into each kind of internal document (window, pane, message, multi).",
+        "parameters": [{ "name": "styles", "type": "object", "additionalProperties": { "type": "string" } }]
+      },
+      {
+        "name": "setOptions",
+        "type": "function",
+        "async": true,
+        "parameters": [{ "name": "options", "type": "object", "additionalProperties": { "type": "any" } }]
+      },
+      {
+        "name": "getThread",
+        "type": "function",
+        "async": true,
+        "description": "Returns every message of the conversation containing the given message, oldest first.",
+        "parameters": [{ "name": "messageId", "type": "integer" }]
+      },
+      {
+        "name": "setConversationMode",
+        "type": "function",
+        "async": true,
+        "parameters": [
+          { "name": "tabId", "type": "integer" },
+          { "name": "on", "type": "boolean" }
+        ]
+      }
+    ]
+  }
+]

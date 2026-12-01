@@ -1,0 +1,71 @@
+{
+  "extName": {
+    "message": "Thunder Theme"
+  },
+  "extDescription": {
+    "message": "Aspecto inspirado en Mimestream y vista de conversación para Thunderbird."
+  },
+  "yesterday": {
+    "message": "Ayer"
+  },
+  "unread": {
+    "message": "No leído"
+  },
+  "star": {
+    "message": "Destacar"
+  },
+  "reply": {
+    "message": "Responder"
+  },
+  "replyAll": {
+    "message": "Responder a todos"
+  },
+  "forward": {
+    "message": "Reenviar"
+  },
+  "openMessage": {
+    "message": "Abrir en pestaña"
+  },
+  "toList": {
+    "message": "para $1"
+  },
+  "moreMessages": {
+    "message": "$1 mensajes más"
+  },
+  "loading": {
+    "message": "Cargando…"
+  },
+  "loadError": {
+    "message": "No se pudo cargar el mensaje"
+  },
+  "showImages": {
+    "message": "Mostrar imágenes"
+  },
+  "remoteBlocked": {
+    "message": "Se ha bloqueado el contenido remoto."
+  },
+  "showQuoted": {
+    "message": "Mostrar texto citado"
+  },
+  "hideQuoted": {
+    "message": "Ocultar texto citado"
+  },
+  "optTitle": {
+    "message": "Thunder Theme"
+  },
+  "optConversation": {
+    "message": "Vista de conversación: al abrir un hilo, mostrar todos sus mensajes"
+  },
+  "optExpandUnread": {
+    "message": "Desplegar automáticamente los mensajes no leídos del hilo"
+  },
+  "optFoldQuotes": {
+    "message": "Ocultar el texto citado tras un botón «•••»"
+  },
+  "optPlainText": {
+    "message": "Mostrar el texto plano con la fuente del sistema (SF Pro) en vez de monoespaciada"
+  },
+  "optTip": {
+    "message": "Consejos: usa la vista de tarjetas con 3 filas y los hilos agrupados (Vista → Ordenar por → Agrupados por hilo). En Ajustes → General → Lista de mensajes, elige «Solo nombre» para ver el remitente como en Mimestream."
+  }
+}

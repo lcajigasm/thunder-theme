@@ -1,0 +1,53 @@
+/* Injected into every displayed message. Only touches plain-text mail and the
+   theme's own blocks: HTML mail keeps its own design. */
+
+html.thunder-theme body {
+  margin: 0;
+  padding: 4px 20px 24px;
+}
+
+/* Plain text in SF Pro instead of monospace, at reading size. */
+html.thunder-theme-proportional :is(.moz-text-plain, .moz-text-flowed),
+html.thunder-theme-proportional :is(.moz-text-plain, .moz-text-flowed) pre,
+html.thunder-theme-proportional pre.moz-quote-pre {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif !important;
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+  white-space: pre-wrap !important;
+}
+
+html.thunder-theme :is(.moz-text-plain, .moz-text-flowed) blockquote[type="cite"],
+html.thunder-theme .moz-text-html blockquote[type="cite"] {
+  margin-inline: 0 !important;
+  padding-inline-start: 10px !important;
+  border-inline-start: 2px solid #d2d2d7 !important;
+  color: #6e6e73 !important;
+}
+
+html.thunder-theme .moz-txt-sig,
+html.thunder-theme .moz-signature {
+  color: #8e8e93 !important;
+}
+
+/* Native message body aligned with the conversation text column (after the
+   avatar); the theme's own blocks span the full width. */
+html.thunder-theme:has(#thunder-theme-header) body {
+  padding-inline-start: 68px;
+}
+
+html.thunder-theme :is(#thunder-theme-before, #thunder-theme-header, #thunder-theme-after) {
+  margin-inline-start: -48px;
+}
+
+#thunder-tags-bar {
+  margin-top: 4px !important;
+}
+
+@media print {
+  #thunder-theme-before,
+  #thunder-theme-after,
+  #thunder-theme-header,
+  .thunder-theme-quote-toggle {
+    display: none !important;
+  }
+}

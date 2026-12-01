@@ -1,0 +1,71 @@
+{
+  "extName": {
+    "message": "Thunder Theme"
+  },
+  "extDescription": {
+    "message": "Mimestream-inspired look and conversation view for Thunderbird."
+  },
+  "yesterday": {
+    "message": "Yesterday"
+  },
+  "unread": {
+    "message": "Unread"
+  },
+  "star": {
+    "message": "Star"
+  },
+  "reply": {
+    "message": "Reply"
+  },
+  "replyAll": {
+    "message": "Reply all"
+  },
+  "forward": {
+    "message": "Forward"
+  },
+  "openMessage": {
+    "message": "Open in tab"
+  },
+  "toList": {
+    "message": "to $1"
+  },
+  "moreMessages": {
+    "message": "$1 more messages"
+  },
+  "loading": {
+    "message": "Loading…"
+  },
+  "loadError": {
+    "message": "Could not load the message"
+  },
+  "showImages": {
+    "message": "Show images"
+  },
+  "remoteBlocked": {
+    "message": "Remote content was blocked."
+  },
+  "showQuoted": {
+    "message": "Show quoted text"
+  },
+  "hideQuoted": {
+    "message": "Hide quoted text"
+  },
+  "optTitle": {
+    "message": "Thunder Theme"
+  },
+  "optConversation": {
+    "message": "Conversation view: opening a thread shows all of its messages"
+  },
+  "optExpandUnread": {
+    "message": "Automatically expand unread messages in the thread"
+  },
+  "optFoldQuotes": {
+    "message": "Hide quoted text behind a “•••” button"
+  },
+  "optPlainText": {
+    "message": "Show plain-text mail in the system font (SF Pro) instead of monospace"
+  },
+  "optTip": {
+    "message": "Tips: use the cards view with 3 rows and threaded sorting (View → Sort by → Threaded). In Settings → General → Message list, choose “Name only” to show senders like Mimestream."
+  }
+}

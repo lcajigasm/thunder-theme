@@ -1,0 +1,58 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Static checks
+        run: bash scripts/check.sh
+
+      - name: Tag matches the manifest version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(node -p "require('./manifest.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in manifest.json"
+            exit 1
+          fi
+
+      - name: Package .xpi
+        id: build
+        run: |
+          xpi=$(bash scripts/build.sh)
+          echo "xpi=$xpi" >> "$GITHUB_OUTPUT"
+          unzip -l "$xpi"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: thunder-theme-xpi
+          path: |
+            ${{ steps.build.outputs.xpi }}
+            dist/thunder-theme.xpi
+          if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "${{ steps.build.outputs.xpi }}" dist/thunder-theme.xpi \
+            --title "Thunder Theme $GITHUB_REF_NAME" --generate-notes

@@ -1,0 +1,54 @@
+/* Main window (messenger.xhtml / messageWindow.xhtml): toolbars, tabs, spaces. */
+:root[thunder-theme] {
+  font-family: var(--mt-font);
+  --toolbar-bgcolor: var(--mt-bg);
+  --toolbar-field-background-color: color-mix(in srgb, var(--mt-fg) 6%, transparent);
+  --toolbar-field-border-color: transparent;
+  --toolbar-field-focus-border-color: var(--mt-accent);
+  --selected-item-color: var(--mt-accent);
+  --sidebar-highlight-background-color: var(--mt-accent);
+  --spaces-bg-color: var(--mt-sidebar);
+}
+
+:root[thunder-theme]:not([lwtheme]) {
+  & #navigation-toolbox,
+  & unified-toolbar,
+  & #tabs-toolbar {
+    background-color: var(--mt-bg) !important;
+    border-bottom-color: var(--mt-divider) !important;
+  }
+
+  & #spacesToolbar {
+    background-color: var(--mt-sidebar) !important;
+    border-inline-end: 1px solid var(--mt-divider);
+  }
+}
+
+/* Flat, monochrome toolbar buttons like SF Symbols. */
+:root[thunder-theme] unified-toolbar {
+  & .unified-toolbar-button,
+  & toolbarbutton {
+    border-radius: 6px !important;
+    border-color: transparent !important;
+    background-color: transparent;
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--mt-fg) 8%, transparent) !important;
+    }
+  }
+
+  & global-search-bar {
+    --search-bar-border-color: transparent;
+    --search-bar-background: color-mix(in srgb, var(--mt-fg) 6%, transparent);
+    --search-bar-focus-background: var(--mt-bg);
+    border-radius: 7px;
+  }
+}
+
+:root[thunder-theme] #tabmail-tabs .tabmail-tab {
+  font-family: var(--mt-font);
+
+  & .tab-background {
+    border-radius: 7px 7px 0 0;
+  }
+}

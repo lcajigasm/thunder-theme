@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root { color-scheme: light dark; font: 13px/1.5 -apple-system, system-ui, sans-serif; }
+    body { margin: 16px; max-width: 560px; }
+    label { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0; }
+    input { margin-top: 3px; }
+    p { color: color-mix(in srgb, CanvasText 60%, Canvas); }
+  </style>
+</head>
+<body>
+  <label><input type="checkbox" data-key="conversation"><span data-i18n="optConversation"></span></label>
+  <label><input type="checkbox" data-key="expandUnread"><span data-i18n="optExpandUnread"></span></label>
+  <label><input type="checkbox" data-key="foldQuotes"><span data-i18n="optFoldQuotes"></span></label>
+  <label><input type="checkbox" data-key="plainTextProportional"><span data-i18n="optPlainText"></span></label>
+  <p data-i18n="optTip"></p>
+  <script src="options.js"></script>
+</body>
+</html>

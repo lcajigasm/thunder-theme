@@ -1,0 +1,758 @@
+// Vista de conversación al estilo Mimestream.
+//
+// Se inyecta en cada mensaje mostrado. Si el mensaje forma parte de un hilo,
+// pinta los mensajes anteriores encima del cuerpo y los posteriores debajo,
+// contraídos en una línea (remitente, extracto, fecha) y desplegables. Los no
+// leídos se despliegan solos. El cuerpo del mensaje mostrado es el nativo de
+// Thunderbird, con su bloqueo de contenido remoto, adjuntos, etc.
+//
+// Toda la interfaz vive en shadow DOM para que el CSS del correo no la afecte.
+(() => {
+  if (window.__thunderThemeConversation) return;
+  window.__thunderThemeConversation = true;
+
+  const BEFORE_ID = "thunder-theme-before";
+  const AFTER_ID = "thunder-theme-after";
+  const HEADER_ID = "thunder-theme-header";
+  const QUOTE_SELECTOR = [
+    ".gmail_quote",
+    ".gmail_extra",
+    "blockquote[type='cite']",
+    ".moz-cite-prefix",
+    "#divRplyFwdMsg",
+    "#appendonsend",
+    ".OutlookMessageHeader",
+    ".yahoo_quoted",
+    "div[id^='mail-editor-reference-message-container']",
+  ].join(",");
+
+  const t = (key, fallback, subs) => {
+    try {
+      return browser.i18n.getMessage(key, subs) || fallback;
+    } catch {
+      return fallback;
+    }
+  };
+  const send = (msg) => browser.runtime.sendMessage(msg);
+
+  // ------------------------------------------------------------ Utilidades
+
+  function parseAddress(raw) {
+    const s = String(raw || "").trim();
+    const m = s.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
+    if (m) return { name: m[1].trim() || m[2], email: m[2].trim() };
+    return { name: s, email: s };
+  }
+
+  function shortName(raw) {
+    const { name, email } = parseAddress(raw);
+    if (name && name !== email) return name.replace(/^'+|'+$/g, "");
+    return email.split("@")[0];
+  }
+
+  function initials(raw) {
+    const { name, email } = parseAddress(raw);
+    const base = name && name !== email ? name : email.split("@")[0];
+    const words = base.replace(/[^\p{L}\p{N} ]+/gu, " ").trim().split(/\s+/).filter(Boolean);
+    const letters = words.length > 1 ? words[0][0] + words[words.length - 1][0] : (words[0] || "?").slice(0, 2);
+    return letters.toUpperCase();
+  }
+
+  // Paleta de avatares sobria, legible con texto blanco.
+  const AVATAR_COLORS = ["#5e81f4", "#34a77d", "#e0773c", "#c25bd6", "#d8505f", "#3f9fbf", "#8a7cf0", "#b38a2e"];
+  function avatarColor(raw) {
+    const key = parseAddress(raw).email.toLowerCase();
+    let h = 0;
+    for (const ch of key) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+    return AVATAR_COLORS[h % AVATAR_COLORS.length];
+  }
+
+  const locale = (() => {
+    try {
+      return browser.i18n.getUILanguage();
+    } catch {
+      return undefined;
+    }
+  })();
+
+  function formatDate(ms) {
+    const d = new Date(ms);
+    const now = new Date();
+    const time = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+    if (d.toDateString() === now.toDateString()) return time;
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+    if (d.toDateString() === yesterday.toDateString()) return `${t("yesterday", "Ayer")}, ${time}`;
+    const sameYear = d.getFullYear() === now.getFullYear();
+    const day = d.toLocaleDateString(locale, { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) });
+    return `${day}, ${time}`;
+  }
+
+  function fullDate(ms) {
+    return new Date(ms).toLocaleString(locale, { dateStyle: "full", timeStyle: "short" });
+  }
+
+  function el(tag, attrs = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") node.className = v;
+      else if (k === "text") node.textContent = v;
+      else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of children.flat()) if (c != null) node.append(c);
+    return node;
+  }
+
+  const ICONS = {
+    reply: "M7 4 2 9l5 5M2.5 9H10a4 4 0 0 1 4 4v1",
+    replyAll: "M7 4 2 9l5 5M11 4 6 9l5 5M6.5 9H11a4 4 0 0 1 4 4v1",
+    forward: "M9 4l5 5-5 5M13.5 9H6a4 4 0 0 0-4 4v1",
+    open: "M9 2h5v5M14 2 7.5 8.5M12 9.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3.5",
+    star: "m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6Z",
+  };
+  function icon(name) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", ICONS[name]);
+    svg.append(path);
+    return svg;
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  }
+
+  /** Texto plano → HTML con enlaces y citas como <blockquote>. */
+  function plainToHtml(text) {
+    const lines = text.replace(/\r\n/g, "\n").split("\n");
+    let html = "";
+    let depth = 0;
+    for (const line of lines) {
+      const m = line.match(/^((?:\s*>)+)\s?(.*)$/);
+      const level = m ? (m[1].match(/>/g) || []).length : 0;
+      const content = m ? m[2] : line;
+      while (depth < level) {
+        html += "<blockquote type='cite'>";
+        depth++;
+      }
+      while (depth > level) {
+        html += "</blockquote>";
+        depth--;
+      }
+      html +=
+        escapeHtml(content).replace(
+          /\b(https?:\/\/[^\s<>"')\]]+|mailto:[^\s<>"')\]]+)/g,
+          (u) => `<a href="${u}">${u}</a>`
+        ) + "\n";
+    }
+    while (depth-- > 0) html += "</blockquote>";
+    return `<div class="tt-plain">${html}</div>`;
+  }
+
+  // ------------------------------------------------------------ Citas
+
+  /**
+   * Oculta el texto citado de un documento tras un botón «•••». Solo se pliega
+   * si antes de la cita hay texto propio (un reenvío sin comentario se deja).
+   */
+  function foldQuotes(body, makeToggle) {
+    if (!body || body.dataset.ttFolded) return;
+    const doc = body.ownerDocument;
+    const first = [...body.querySelectorAll(QUOTE_SELECTOR)].find(
+      (n) => !n.parentElement?.closest(QUOTE_SELECTOR) && !n.closest(`#${BEFORE_ID}, #${AFTER_ID}, #${HEADER_ID}`)
+    );
+    if (!first) return;
+    // Texto anterior a la cita.
+    const range = doc.createRange();
+    range.setStart(body, 0);
+    range.setEndBefore(first);
+    if (range.toString().replace(/\s+/g, "").length < 2) return;
+
+    // La cita y lo que le sigue en su mismo nivel (respuestas de Outlook y
+    // Thunderbird ponen la cabecera de la cita y el texto como hermanos).
+    const hidden = [];
+    let node = first;
+    while (node && node !== body) {
+      let sib = node;
+      while (sib) {
+        if (sib.nodeType === 1 && !sib.matches?.(`#${AFTER_ID}, #thunder-tags-bar`)) hidden.push(sib);
+        sib = sib.nextElementSibling;
+      }
+      // Solo sube si la cita es el último bloque con contenido de su padre.
+      const parent = node.parentElement;
+      if (!parent || parent === body) break;
+      let after = parent.nextSibling;
+      let trailing = false;
+      while (after) {
+        if ((after.textContent || "").trim()) trailing = true;
+        after = after.nextSibling;
+      }
+      if (trailing) break;
+      node = parent;
+      // Al subir, lo ya recorrido queda dentro del padre: se sigue desde él.
+      hidden.length = 0;
+      sib = node;
+      while (sib) {
+        if (sib.nodeType === 1 && !sib.matches?.(`#${AFTER_ID}, #thunder-tags-bar`)) hidden.push(sib);
+        sib = sib.nextElementSibling;
+      }
+      break;
+    }
+    if (!hidden.length) return;
+    body.dataset.ttFolded = "1";
+    for (const n of hidden) {
+      n.dataset.ttDisplay = n.style.display || "";
+      n.style.setProperty("display", "none", "important");
+    }
+    const toggle = makeToggle(() => {
+      const show = hidden[0].style.display === "none";
+      for (const n of hidden) {
+        if (show) n.style.display = n.dataset.ttDisplay;
+        else n.style.setProperty("display", "none", "important");
+      }
+      return show;
+    });
+    hidden[0].before(toggle);
+  }
+
+  /** Botón «•••» aislado en shadow DOM para el cuerpo nativo. */
+  function nativeToggle(onToggle) {
+    const host = document.createElement("div");
+    host.className = "thunder-theme-quote-toggle";
+    host.style.setProperty("--tt-fg", pageColors().fg);
+    const root = host.attachShadow({ mode: "open" });
+    const style = document.createElement("style");
+    style.textContent = QUOTE_CSS;
+    const btn = el("button", { class: "dots", title: t("showQuoted", "Mostrar texto citado"), text: "•••" });
+    btn.addEventListener("click", () => {
+      const shown = onToggle();
+      btn.title = shown ? t("hideQuoted", "Ocultar texto citado") : t("showQuoted", "Mostrar texto citado");
+      btn.classList.toggle("open", shown);
+    });
+    root.append(style, btn);
+    return host;
+  }
+
+  const QUOTE_CSS = `
+    :host { all: initial; display: block; margin: 10px 0; }
+    .dots {
+      font: 600 11px/1 -apple-system, system-ui, sans-serif;
+      letter-spacing: 1px;
+      color: color-mix(in srgb, var(--tt-fg, #232324) 60%, transparent);
+      background: rgba(120, 120, 128, 0.16);
+      border: 0;
+      border-radius: 6px;
+      padding: 3px 8px 4px;
+      cursor: pointer;
+    }
+    .dots:hover { background: rgba(120, 120, 128, 0.28); color: var(--tt-fg, #232324); }
+  `;
+
+  // ------------------------------------------------------------ Tarjetas
+
+  const MAIL_CSS = `
+    :host { display: block; }
+    .tt-mail {
+      font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      color: var(--tt-fg, #232324);
+      word-wrap: break-word;
+      overflow-x: auto;
+    }
+    :host(.html) .tt-mail { color: #232324; }
+    :host(.html) .tt-mail img { max-width: 100%; height: auto; }
+    .tt-mail table { max-width: 100%; }
+    .tt-mail pre { white-space: pre-wrap; }
+    .tt-mail a { color: #187df6; }
+    .tt-mail blockquote[type=cite], .tt-text blockquote {
+      margin: 0; padding-inline-start: 10px;
+      border-inline-start: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+      color: color-mix(in srgb, currentColor 65%, transparent);
+    }
+    .tt-plain { white-space: pre-wrap; }
+    .tt-dots {
+      display: block; margin: 10px 0;
+      font: 600 11px/1 -apple-system, system-ui, sans-serif; letter-spacing: 1px;
+      color: color-mix(in srgb, currentColor 60%, transparent);
+      background: rgba(120, 120, 128, .16); border: 0; border-radius: 6px; padding: 3px 8px 4px; cursor: pointer;
+    }
+    .tt-dots:hover { background: rgba(120, 120, 128, .28); }
+  `;
+
+  const UI_CSS = `
+    :host {
+      all: initial;
+      display: block;
+      font: 13px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      /* --tt-fg comes from the message's own text color (light or dark). */
+      --fg: var(--tt-fg, #232324);
+      --fg-2: color-mix(in srgb, var(--fg) 58%, transparent);
+      --fg-3: color-mix(in srgb, var(--fg) 45%, transparent);
+      --line: color-mix(in srgb, var(--fg) 11%, transparent);
+      --hover: color-mix(in srgb, var(--fg) 5%, transparent);
+      --accent: #187df6;
+      --btn: rgba(120, 120, 128, 0.14);
+      --btn-hover: rgba(120, 120, 128, 0.26);
+      color: var(--fg);
+      -moz-osx-font-smoothing: grayscale;
+    }
+    * { box-sizing: border-box; }
+    .list { display: flex; flex-direction: column; }
+    :host(#${BEFORE_ID}) .list { margin-bottom: 4px; }
+    :host(#${AFTER_ID}) .list { margin-top: 18px; border-top: 1px solid var(--line); }
+
+    .msg { border-bottom: 1px solid var(--line); }
+    :host(#${AFTER_ID}) .msg:last-child { border-bottom: 0; }
+    .head {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr) auto;
+      grid-template-rows: auto auto;
+      column-gap: 10px;
+      align-items: center;
+      padding: 10px 6px;
+      border-radius: 8px;
+      cursor: default;
+      user-select: none;
+    }
+    .msg.collapsed .head:hover { background: var(--hover); }
+    .avatar {
+      grid-row: 1 / span 2;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      color: #fff;
+      font: 600 12px/32px -apple-system, system-ui, sans-serif;
+      text-align: center;
+      letter-spacing: 0.2px;
+    }
+    .from { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+    .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .email { color: var(--fg-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .msg.collapsed .email { display: none; }
+    .unread-dot {
+      flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent); align-self: center;
+    }
+    .date { color: var(--fg-2); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .sub {
+      grid-column: 2 / span 2;
+      color: var(--fg-2);
+      font-size: 12.5px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .actions { display: none; gap: 4px; align-items: center; }
+    .msg:not(.collapsed) .actions, .current .actions { display: flex; }
+    .msg:not(.collapsed) .head .date { margin-inline-end: 4px; }
+    .right { display: flex; align-items: center; gap: 6px; }
+    button.icon {
+      appearance: none; border: 0; background: transparent; color: var(--fg-2);
+      width: 26px; height: 24px; border-radius: 6px; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    button.icon:hover { background: var(--btn); color: var(--fg); }
+    button.icon svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    button.icon.flagged { color: #f5a623; }
+    button.icon.flagged svg { fill: currentColor; }
+
+    .body { padding: 0 6px 16px 48px; }
+    /* HTML mail keeps its usual dark-on-white look; plain text follows the theme. */
+    .mail.html { background: #fff; color: #232324; }
+    :host([data-dark]) .mail.html { border-radius: 8px; padding: 12px 14px; }
+    .notice {
+      display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
+      font-size: 12px; color: var(--fg-2);
+    }
+    .notice button, .more {
+      appearance: none; border: 0; border-radius: 6px; cursor: pointer;
+      background: var(--btn); color: var(--fg); font: 500 12px/1 -apple-system, system-ui, sans-serif;
+      padding: 5px 9px;
+    }
+    .notice button:hover, .more:hover { background: var(--btn-hover); }
+    .loading { color: var(--fg-3); font-size: 12px; padding: 4px 0 8px; }
+
+    .tt-plain { white-space: pre-wrap; word-wrap: break-word; font-size: 14px; line-height: 1.5; }
+    .tt-plain blockquote { margin: 0; padding-inline-start: 10px; border-inline-start: 2px solid var(--line); color: var(--fg-2); }
+    .tt-plain a { color: var(--accent); }
+
+    .group { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .group::before, .group::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+    .more { border-radius: 999px; padding: 5px 12px; }
+
+    .current { padding-bottom: 2px; border-bottom: 0; }
+    .current .head { padding-top: 14px; }
+    .recipients-full { color: var(--fg-2); }
+  `;
+
+  // ------------------------------------------------------------ HTML seguro
+
+  const REMOTE = /^\s*(?:https?:)?\/\//i;
+  const REMOTE_URL = /url\(\s*(['"]?)\s*(?:https?:)?\/\/[^)]*\)/gi;
+
+  /**
+   * Limpia el HTML de un mensaje del hilo para pintarlo en shadow DOM: sin
+   * scripts, formularios ni marcos, y sin contenido remoto salvo que se pida.
+   * Devuelve { node, remote } donde remote indica si se bloqueó algo.
+   */
+  function sanitize(html, allowRemote) {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    let remote = false;
+    doc.querySelectorAll("script, noscript, iframe, frame, frameset, object, embed, applet, form, input, textarea, select, button, link, meta, base, title, svg script").forEach((n) => n.remove());
+    const css = [...doc.querySelectorAll("style")].map((st) => {
+      const text = st.textContent;
+      st.remove();
+      return text;
+    });
+    for (const node of doc.body.querySelectorAll("*")) {
+      for (const attr of [...node.attributes]) {
+        const name = attr.name.toLowerCase();
+        const value = attr.value;
+        if (name.startsWith("on") || /^\s*(javascript|vbscript|data:text\/html)/i.test(value) && /^(href|src|action|xlink:href|formaction)$/.test(name)) {
+          node.removeAttribute(attr.name);
+          continue;
+        }
+        if ((name === "src" || name === "background" || name === "poster") && REMOTE.test(value)) {
+          remote = true;
+          if (!allowRemote) node.removeAttribute(attr.name);
+        } else if (name === "srcset" && /(?:https?:)?\/\//i.test(value)) {
+          remote = true;
+          if (!allowRemote) node.removeAttribute(attr.name);
+        } else if (name === "style" && REMOTE_URL.test(value)) {
+          remote = true;
+          REMOTE_URL.lastIndex = 0;
+          if (!allowRemote) node.setAttribute("style", value.replace(REMOTE_URL, "none"));
+        }
+        REMOTE_URL.lastIndex = 0;
+      }
+    }
+    let styleText = css
+      .join("\n")
+      .replace(/@import[^;]+;/gi, "")
+      // Los estilos del correo para html/body se aplican a su contenedor.
+      .replace(/(^|[\s,}])(html|body)(?=[\s,{.:#\[>])/gi, "$1.tt-mail");
+    if (REMOTE_URL.test(styleText)) {
+      remote = true;
+      if (!allowRemote) styleText = styleText.replace(REMOTE_URL, "none");
+    }
+    REMOTE_URL.lastIndex = 0;
+
+    const wrap = document.createElement("div");
+    wrap.className = "tt-mail";
+    const bodyStyle = doc.body.getAttribute("style");
+    if (bodyStyle) wrap.setAttribute("style", bodyStyle);
+    if (doc.body.getAttribute("bgcolor")) wrap.style.backgroundColor = doc.body.getAttribute("bgcolor");
+    if (styleText.trim()) {
+      const st = document.createElement("style");
+      st.textContent = styleText;
+      wrap.append(st);
+    }
+    wrap.append(...[...doc.body.childNodes].map((n) => document.importNode(n, true)));
+    return { node: wrap, remote };
+  }
+
+  /** Text and background color of the displayed message. */
+  function pageColors() {
+    const cs = getComputedStyle(document.body);
+    const fg = cs.color || "#232324";
+    let bg = cs.backgroundColor;
+    if (!bg || bg === "transparent" || /rgba\(.*,\s*0\)$/.test(bg)) bg = getComputedStyle(document.documentElement).backgroundColor;
+    const rgb = (fg.match(/\d+(\.\d+)?/g) || [35, 35, 36]).map(Number);
+    const dark = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255 > 0.6; // light text → dark page
+    return { fg, bg, dark };
+  }
+
+  function themeHost(node) {
+    const { fg, dark } = pageColors();
+    node.style.setProperty("--tt-fg", fg);
+    node.toggleAttribute("data-dark", dark);
+  }
+
+  class Conversation {
+    constructor(data) {
+      this.data = data;
+      this.settings = data.settings;
+      this.bodies = new Map();
+    }
+
+    mount() {
+      const msgs = this.data.messages;
+      const idx = msgs.findIndex((m) => m.id === this.data.currentId);
+      const older = msgs.slice(0, idx);
+      const newer = msgs.slice(idx + 1);
+      const current = msgs[idx];
+
+      this.before = this.host(BEFORE_ID);
+      this.after = this.host(AFTER_ID);
+      this.header = this.host(HEADER_ID);
+
+      // Mensajes anteriores (con agrupación de los leídos intermedios).
+      const list = el("div", { class: "list" });
+      const expand = (m) => this.settings.expandUnread && !m.read;
+      const firstUnreadIdx = older.findIndex(expand);
+      // Se muestran siempre el primero y los dos últimos; el resto contraído en
+      // un grupo, salvo los no leídos.
+      const collapsible = older.length > 4;
+      let group = [];
+      const flushGroup = () => {
+        if (!group.length) return;
+        if (group.length < 2) {
+          for (const m of group) list.append(this.card(m, false));
+        } else {
+          const items = group;
+          const btn = el("button", { class: "more", text: t("moreMessages", `${items.length} mensajes más`, [String(items.length)]) });
+          const row = el("div", { class: "group" }, btn);
+          btn.addEventListener("click", () => {
+            row.replaceWith(...items.map((m) => this.card(m, false)));
+          });
+          list.append(row);
+        }
+        group = [];
+      };
+      older.forEach((m, i) => {
+        const auto = expand(m);
+        const keep = !collapsible || i === 0 || i >= older.length - 2 || auto || i === firstUnreadIdx;
+        if (keep) {
+          flushGroup();
+          list.append(this.card(m, auto));
+        } else {
+          group.push(m);
+        }
+      });
+      flushGroup();
+      this.before.shadowRoot.append(list);
+
+      // Cabecera del mensaje mostrado (el cuerpo es el nativo).
+      this.header.shadowRoot.append(this.currentHead(current));
+
+      // Mensajes posteriores.
+      const afterList = el("div", { class: "list" });
+      for (const m of newer) afterList.append(this.card(m, expand(m)));
+      if (newer.length) this.after.shadowRoot.append(afterList);
+      else this.after.remove();
+
+      this.place();
+      this.scroll();
+    }
+
+    host(id) {
+      document.getElementById(id)?.remove();
+      const node = document.createElement("div");
+      node.id = id;
+      themeHost(node);
+      const root = node.attachShadow({ mode: "open" });
+      const style = document.createElement("style");
+      style.textContent = UI_CSS;
+      root.append(style);
+      return node;
+    }
+
+    /** Coloca los bloques: antes del cuerpo (tras la franja de etiquetas) y al final. */
+    place() {
+      const body = document.body;
+      const tags = document.getElementById("thunder-tags-bar");
+      if (tags) tags.after(this.before, this.header);
+      else body.prepend(this.before, this.header);
+      if (this.after.isConnected || this.data.messages.at(-1).id !== this.data.currentId) body.append(this.after);
+    }
+
+    /** Deja a la vista el primer no leído desplegado o, si no hay, el mensaje mostrado. */
+    scroll() {
+      requestAnimationFrame(() => {
+        const unread = this.before.shadowRoot.querySelector(".msg:not(.collapsed)");
+        if (unread) {
+          window.scrollTo(0, window.scrollY + unread.getBoundingClientRect().top - 4);
+        } else if (this.before.shadowRoot.querySelector(".msg, .group")) {
+          this.header.scrollIntoView({ block: "start" });
+        }
+      });
+    }
+
+    headParts(m, { collapsed, current }) {
+      const from = parseAddress(m.author);
+      const avatar = el("div", { class: "avatar", text: initials(m.author) });
+      avatar.style.background = avatarColor(m.author);
+      const fromLine = el(
+        "div",
+        { class: "from" },
+        !m.read && !current ? el("span", { class: "unread-dot", title: t("unread", "No leído") }) : null,
+        el("span", { class: "name", text: shortName(m.author), title: m.author }),
+        from.email !== from.name ? el("span", { class: "email", text: from.email }) : null
+      );
+      const flag = el("button", {
+        class: `icon${m.flagged ? " flagged" : ""}`,
+        title: t("star", "Destacar"),
+      });
+      flag.append(icon("star"));
+      flag.addEventListener("click", (e) => {
+        e.stopPropagation();
+        m.flagged = !m.flagged;
+        flag.classList.toggle("flagged", m.flagged);
+        send({ cmd: "tt:action", action: "flag", id: m.id, value: m.flagged });
+      });
+      const actions = el("div", { class: "actions" }, flag);
+      for (const [action, label] of [
+        ["reply", t("reply", "Responder")],
+        ["replyAll", t("replyAll", "Responder a todos")],
+        ["forward", t("forward", "Reenviar")],
+        ...(current ? [] : [["open", t("openMessage", "Abrir en pestaña")]]),
+      ]) {
+        const b = el("button", { class: "icon", title: label });
+        b.append(icon(action));
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          send({ cmd: "tt:action", action, id: m.id });
+        });
+        actions.append(b);
+      }
+      const right = el("div", { class: "right" }, el("span", { class: "date", text: formatDate(m.date), title: fullDate(m.date) }), actions);
+      const to = [...(m.recipients || []), ...(m.ccList || [])].map(shortName);
+      const sub = el("div", {
+        class: "sub",
+        text: collapsed ? m.snippet || "" : to.length ? t("toList", `para ${to.join(", ")}`, [to.join(", ")]) : "",
+        title: collapsed ? null : [...(m.recipients || []), ...(m.ccList || [])].join(", "),
+      });
+      return [avatar, fromLine, right, sub];
+    }
+
+    currentHead(m) {
+      const wrap = el("div", { class: "msg current" });
+      wrap.append(el("div", { class: "head" }, ...this.headParts(m, { collapsed: false, current: true })));
+      return wrap;
+    }
+
+    card(m, expanded) {
+      const wrap = el("div", { class: `msg${expanded ? "" : " collapsed"}` });
+      const head = el("div", { class: "head" });
+      const render = () => head.replaceChildren(...this.headParts(m, { collapsed: wrap.classList.contains("collapsed"), current: false }));
+      render();
+      const body = el("div", { class: "body", hidden: !expanded });
+      wrap.append(head, body);
+      const open = async () => {
+        wrap.classList.remove("collapsed");
+        body.hidden = false;
+        render();
+        if (!body.dataset.loaded) {
+          body.dataset.loaded = "1";
+          await this.fillBody(m, body);
+          if (!m.read) {
+            m.read = true;
+            render();
+          }
+        }
+      };
+      head.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        if (wrap.classList.contains("collapsed")) open();
+        else {
+          wrap.classList.add("collapsed");
+          body.hidden = true;
+          render();
+        }
+      });
+      head.addEventListener("dblclick", (e) => {
+        if (e.target.closest("button")) return;
+        send({ cmd: "tt:action", action: "open", id: m.id });
+      });
+      if (expanded) {
+        wrap.classList.add("collapsed");
+        queueMicrotask(open);
+      }
+      return wrap;
+    }
+
+    async fillBody(m, container) {
+      container.replaceChildren(el("div", { class: "loading", text: t("loading", "Cargando…") }));
+      let body;
+      try {
+        body = await send({ cmd: "tt:body", id: m.id, markRead: !m.read });
+      } catch (e) {
+        console.error("Thunder Theme:", e);
+        container.replaceChildren(el("div", { class: "loading", text: t("loadError", "No se pudo cargar el mensaje") }));
+        return;
+      }
+      const isHtml = body.html != null;
+      const draw = (allowRemote) => {
+        // Cada cuerpo en su propio shadow root: su CSS no sale de ahí.
+        const host = el("div", { class: `mail ${isHtml ? "html" : "plain"}` });
+        const root = host.attachShadow({ mode: "open" });
+        const base = document.createElement("style");
+        base.textContent = MAIL_CSS;
+        root.append(base);
+        let remote = false;
+        if (isHtml) {
+          const out = sanitize(body.html, allowRemote);
+          remote = out.remote;
+          root.append(out.node);
+        } else {
+          const wrap = document.createElement("div");
+          wrap.className = "tt-mail tt-text";
+          wrap.innerHTML = plainToHtml(body.text || "");
+          root.append(wrap);
+        }
+        const mail = root.querySelector(".tt-mail");
+        if (this.settings.foldQuotes) {
+          foldQuotes(mail, (onToggle) => {
+            const b = document.createElement("button");
+            b.className = "tt-dots";
+            b.textContent = "•••";
+            b.title = t("showQuoted", "Mostrar texto citado");
+            b.addEventListener("click", () => {
+              const shown = onToggle();
+              b.title = shown ? t("hideQuoted", "Ocultar texto citado") : t("showQuoted", "Mostrar texto citado");
+            });
+            return b;
+          });
+        }
+        mail.addEventListener("click", (e) => {
+          const a = e.target.closest?.("a[href]");
+          if (!a) return;
+          e.preventDefault();
+          e.stopPropagation();
+          send({ cmd: "tt:openLink", url: a.href });
+        });
+        const nodes = [];
+        if (remote && !allowRemote) {
+          const btn = el("button", { text: t("showImages", "Mostrar imágenes") });
+          btn.addEventListener("click", () => draw(true));
+          nodes.push(el("div", { class: "notice" }, el("span", { text: t("remoteBlocked", "Se ha bloqueado el contenido remoto.") }), btn));
+        }
+        nodes.push(host);
+        container.replaceChildren(...nodes);
+      };
+      draw(false);
+    }
+  }
+
+  // ------------------------------------------------------------ Arranque
+
+  async function start() {
+    let data;
+    try {
+      data = await send({ cmd: "tt:conversation" });
+    } catch {
+      return;
+    }
+    if (!data || !document.body) return;
+    if (data.settings?.plainTextProportional) document.documentElement.classList.add("thunder-theme-proportional");
+    document.documentElement.classList.add("thunder-theme");
+
+    if (data.enabled && data.messages?.length > 1) {
+      try {
+        new Conversation(data).mount();
+      } catch (e) {
+        console.error("Thunder Theme:", e);
+      }
+    }
+    if (data.settings?.foldQuotes) {
+      try {
+        foldQuotes(document.body, nativeToggle);
+      } catch (e) {
+        console.error("Thunder Theme:", e);
+      }
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+  else start();
+})();

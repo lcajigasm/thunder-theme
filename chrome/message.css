@@ -1,0 +1,125 @@
+/* about:message — native message header, attachments, notifications. */
+
+:root[thunder-theme] {
+  font-family: var(--mt-font);
+  --message-header-background: var(--mt-bg);
+}
+
+:root[thunder-theme] body,
+:root[thunder-theme] #messagepanebox {
+  background-color: var(--mt-bg);
+}
+
+/* Flat header on the content background, subject first and large. */
+:root[thunder-theme] #messageHeader {
+  display: flex;
+  flex-direction: column;
+  background: var(--mt-bg) !important;
+  border-bottom: 1px solid var(--mt-sep) !important;
+  box-shadow: none !important;
+  padding: 14px 20px 10px !important;
+  color: var(--mt-fg);
+  font-family: var(--mt-font);
+
+  & > * {
+    order: 2;
+  }
+
+  & #headerSubjectSecurityContainer {
+    order: 0;
+    margin-bottom: 8px;
+  }
+
+  & #expandedsubjectBox {
+    font-size: 1.6em;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--mt-fg);
+  }
+
+  & #headerSenderToolbarContainer {
+    order: 1;
+  }
+
+  & #expandedfromBox .recipient-single-line,
+  & #expandedfromBox {
+    font-weight: 600;
+  }
+
+  & .message-header-label,
+  & .header-row-label,
+  & #dateLabel,
+  & #dateLabelSubject {
+    color: var(--mt-fg-2);
+  }
+
+  /* Monochrome icon buttons instead of bordered buttons. */
+  & .message-header-view-button,
+  & .message-header-view-button > .toolbarbutton-menubutton-button,
+  & .message-header-view-button > .toolbarbutton-menubutton-dropmarker {
+    border-color: transparent !important;
+    background-color: transparent !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+  }
+
+  & .message-header-view-button:hover,
+  & .message-header-view-button > :hover {
+    background-color: color-mix(in srgb, var(--mt-fg) 8%, transparent) !important;
+  }
+
+  /* Tags/labels row as soft chips. */
+  & #expandedtagsBox .tag {
+    border-radius: 4px;
+    padding-inline: 6px;
+    font-weight: 500;
+  }
+}
+
+/* Conversation mode: the conversation draws each sender header inside the
+   message, so the native header keeps only the subject and the actions. */
+:root[thunder-theme][thunder-theme-conversation] #messageHeader {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  padding-bottom: 6px !important;
+  border-bottom: 0 !important;
+
+  & #headerSubjectSecurityContainer {
+    flex: 1 1 60%;
+    margin-bottom: 0;
+  }
+
+  & #dateLabelSubject {
+    display: none;
+  }
+
+  & #headerSenderToolbarContainer {
+    order: 1;
+    flex: 0 0 auto;
+  }
+
+  & #expandedfromRow,
+  & #expandedtoRow,
+  & #expandedccRow,
+  & #expandedbccRow,
+  & #expandedreply-toRow,
+  & #expandedsenderRow,
+  & #expandedorganizationRow {
+    display: none !important;
+  }
+}
+
+/* Attachments bar. */
+:root[thunder-theme] #attachmentView,
+:root[thunder-theme] #attachmentBar {
+  background-color: var(--mt-bg) !important;
+  border-color: var(--mt-sep) !important;
+}
+
+:root[thunder-theme] #attachmentList .attachmentItem {
+  border: 1px solid var(--mt-sep);
+  border-radius: 6px;
+  background: var(--mt-bg);
+}
