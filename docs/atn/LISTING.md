@@ -133,7 +133,8 @@ Paste into "Notes to Reviewer" on each submission.
 Thunder Theme restyles Thunderbird's interface and adds a conversation view.
 Source: https://github.com/lcajigasm/thunder-theme (MIT). The package is the
 plain source, not minified or bundled. It is built by `node scripts/build.mjs`,
-which only zips the files, removes `update_url` from the manifest, and drops
+which only zips the files, removes `update_url` from the manifest, adds a
+`strict_max_version` (required for Experiments), and drops
 blocks marked "@dev-start/@dev-end" (automated screenshot/flicker tests that
 are never shipped).
 

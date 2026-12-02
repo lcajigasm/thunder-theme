@@ -4,7 +4,9 @@
 //   dist/thunder-theme-<version>.xpi      GitHub release (self-hosted updates:
 //                                         keeps update_url) + dist/updates.json
 //   dist/thunder-theme-<version>-atn.xpi  addons.thunderbird.net: no update_url
-//                                         (ATN delivers the updates itself)
+//                                         (ATN delivers the updates itself) and a
+//                                         strict_max_version, which ATN requires
+//                                         for Experiment add-ons
 //   dist/thunder-theme.xpi                copy of the GitHub build, for the
 //                                         "latest" download link
 //
@@ -24,6 +26,8 @@ const dev = process.argv.includes("--dev");
 const INCLUDE = ["manifest.json", "background.js", "chrome", "display", "experiments", "icons", "options", "shared", "_locales"];
 /** Experiment functions only used by the development code. */
 const DEV_FUNCTIONS = ["getTestConfig"];
+/** strict_max_version for the ATN package (ATN rejects Experiments without one). */
+const ATN_MAX_VERSION = "161.*";
 const DEV_BLOCK = /^[ \t]*\/\/ @dev-start[\s\S]*?^[ \t]*\/\/ @dev-end[^\n]*\n/gm;
 
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
@@ -59,6 +63,7 @@ function stage(target) {
     if (rel === "manifest.json" && target === "atn") {
       const m = JSON.parse(data);
       delete m.browser_specific_settings.gecko.update_url;
+      m.browser_specific_settings.gecko.strict_max_version = ATN_MAX_VERSION;
       data = JSON.stringify(m, null, 2) + "\n";
     }
     fs.writeFileSync(out, data);
