@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 **Reading**
 - New *Message header* section in the settings: sender picture (none, small, large), action buttons (icons and text, icons, text), field names and all headers. These are Thunderbird's own header settings, applied live; each style sets them too.
