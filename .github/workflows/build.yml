@@ -47,6 +47,9 @@ jobs:
           version=$(node -p "require('./manifest.json').version")
           npx -y addons-linter@6.15 --privileged --boring --output json \
             "dist/thunder-theme-$version-atn.xpi" > lint.json || true
+          # ATN-only rule that addons-linter does not check.
+          unzip -p "dist/thunder-theme-$version-atn.xpi" manifest.json | grep -q '"strict_max_version"' \
+            || { echo "::error::ATN package needs strict_max_version (Experiment add-on)"; exit 1; }
           node -e '
             const r = JSON.parse(require("fs").readFileSync("lint.json", "utf8"));
             const ignored = ["PRIVILEGED_FEATURES_REQUIRED", "MOZILLA_ADDONS_PERMISSION_REQUIRED"];
