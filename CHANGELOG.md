@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0
 
 - Sender pictures and company logos are shown whole instead of cropped and enlarged, and list avatars always stay round.
 - *Unsubscribe* and *Copy code* sit in a framed notice above the message that names the mailing list, instead of loose buttons over the mail.
