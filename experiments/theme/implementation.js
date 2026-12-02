@@ -1,4 +1,4 @@
-/* global ChromeUtils, Services, Ci */
+/* global ChromeUtils, Services, Ci, Cc */
 // Parte privilegiada de Thunder Theme.
 //
 // 1. Inyecta las hojas de estilo del tema en los documentos internos de
@@ -1026,7 +1026,20 @@ var ThunderTheme = class extends ExtensionCommon.ExtensionAPI {
           trace("thread", messageId, hdr.messageId, hdrs.length);
           if (hdr.messageId) knownConversations.set(hdr.messageId, hdrs.length > 1);
           if (knownConversations.size > 5000) knownConversations.clear();
-          return hdrs.map((h) => messages.convert(h)).filter(Boolean);
+          return hdrs
+            .map((h) => {
+              const m = messages.convert(h);
+              // Paperclip on collapsed messages, without parsing every one.
+              if (m) m.hasAttachments = !!(h.flags & M.Attachment);
+              return m;
+            })
+            .filter(Boolean);
+        },
+        async copyText(text) {
+          Cc["@mozilla.org/widget/clipboardhelper;1"]
+            .getService(Ci.nsIClipboardHelper)
+            .copyString(String(text || "").slice(0, 200));
+          return true;
         },
         async getRecommendedSettings() {
           return recommendedState();

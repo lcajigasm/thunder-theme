@@ -30,6 +30,18 @@
         ]
       },
       {
+        "name": "copyText",
+        "type": "function",
+        "async": true,
+        "description": "Copies a short text (a verification code the user chose to copy) to the clipboard.",
+        "parameters": [
+          {
+            "name": "text",
+            "type": "string"
+          }
+        ]
+      },
+      {
         "name": "getTestConfig",
         "type": "function",
         "async": true,

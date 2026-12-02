@@ -607,5 +607,74 @@
   },
   "valGravatarLogos": {
     "message": "Gravatar y logotipos"
+  },
+  "hasAttachments": {
+    "message": "Tiene adjuntos"
+  },
+  "expandAll": {
+    "message": "Desplegar todo"
+  },
+  "collapseAll": {
+    "message": "Contraer todo"
+  },
+  "trackerBlocked": {
+    "message": "1 rastreador bloqueado"
+  },
+  "trackersBlocked": {
+    "message": "$1 rastreadores bloqueados"
+  },
+  "trackersHint": {
+    "message": "Imágenes invisibles que avisan al remitente de cuándo y dónde abres el mensaje. Siguen bloqueadas aunque pulses Mostrar imágenes."
+  },
+  "attachments": {
+    "message": "Adjuntos"
+  },
+  "attachment": {
+    "message": "Adjunto"
+  },
+  "openAttachment": {
+    "message": "Abrir $1"
+  },
+  "copyCode": {
+    "message": "Copiar código"
+  },
+  "copyCodeHint": {
+    "message": "Copia el código de un solo uso al portapapeles"
+  },
+  "copied": {
+    "message": "Copiado"
+  },
+  "unsubscribe": {
+    "message": "Darse de baja"
+  },
+  "unsubscribeWeb": {
+    "message": "Abre en el navegador la página de baja del remitente"
+  },
+  "unsubscribeMail": {
+    "message": "Prepara el correo de baja para que lo envíes tú"
+  },
+  "secHelpers": {
+    "message": "Ayudas"
+  },
+  "optHelpersLead": {
+    "message": "Pequeñas comodidades tomadas de Gmail, Apple Mail, Outlook y Hey."
+  },
+  "optUnsubscribe": {
+    "message": "Botón para darse de baja de boletines"
+  },
+  "optUnsubscribeHint": {
+    "message": "Usa la cabecera List-Unsubscribe. Abre la página del remitente en el navegador o prepara el correo para que lo envíes: nada ocurre sin ti."
+  },
+  "optCopyCodes": {
+    "message": "Copiar códigos de verificación"
+  },
+  "optCopyCodesHint": {
+    "message": "Detecta códigos de un solo uso («Tu código es 482913») y muestra un botón para copiarlos."
+  },
+  "optBlockTrackers": {
+    "message": "Bloquear píxeles de seguimiento en la conversación"
+  },
+  "optBlockTrackersHint": {
+    "message": "Las imágenes invisibles que avisan de que has abierto un mensaje siguen bloqueadas aunque pulses Mostrar imágenes, y la conversación indica cuántas había."
   }
 }

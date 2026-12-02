@@ -71,6 +71,7 @@ html.thunder-theme :is(#thunder-theme-before, #thunder-theme-header, #thunder-th
   #thunder-theme-before,
   #thunder-theme-after,
   #thunder-theme-header,
+  #thunder-theme-tools,
   .thunder-theme-quote-toggle {
     display: none !important;
   }

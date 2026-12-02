@@ -42,6 +42,10 @@ export const DEFAULTS = {
   showEmail: true,
   groupAfter: 4,
   dateStyle: "relative", // relative | absolute
+  // Helpers (ideas from Gmail, Apple Mail, Outlook and Hey)
+  unsubscribe: true,
+  copyCodes: true,
+  blockTrackers: true,
 };
 
 /** Allowed values of each multiple-choice setting. */
@@ -158,13 +162,12 @@ export const PRESETS = {
   },
 };
 
-/** Full settings for a preset, keeping the user's font. */
-const PERSONAL = ["font", "remotePhotos"];
+/** Personal choices that a style keeps: the font, internet lookups and helpers. */
+const PERSONAL = ["font", "remotePhotos", "unsubscribe", "copyCodes", "blockTrackers"];
 
 export function presetSettings(name, current = {}) {
   const preset = PRESETS[name];
   if (!preset) return normalize(current);
-  // Personal choices that a style keeps: the font and the internet lookups.
   const kept = Object.fromEntries(PERSONAL.map((k) => [k, current[k] ?? DEFAULTS[k]]));
   return normalize({ ...DEFAULTS, ...preset.settings, ...kept });
 }

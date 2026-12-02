@@ -14,6 +14,7 @@
   const BEFORE_ID = "thunder-theme-before";
   const AFTER_ID = "thunder-theme-after";
   const HEADER_ID = "thunder-theme-header";
+  const TOOLS_ID = "thunder-theme-tools";
   const QUOTE_SELECTOR = [
     ".gmail_quote",
     ".gmail_extra",
@@ -132,6 +133,13 @@
     forward: "M9 4l5 5-5 5M13.5 9H6a4 4 0 0 0-4 4v1",
     open: "M9 2h5v5M14 2 7.5 8.5M12 9.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3.5",
     star: "m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6Z",
+    clip: "M13 7.6 8.1 12.5a3.3 3.3 0 0 1-4.7-4.7l5.3-5.3a2.2 2.2 0 0 1 3.1 3.1L6.5 10.9a1.1 1.1 0 0 1-1.6-1.6l4.6-4.6",
+    shield: "M8 1.8 13 3.6v3.9c0 3.1-2 5.5-5 6.7-3-1.2-5-3.6-5-6.7V3.6Z",
+    copy: "M5.5 5.5V3a1 1 0 0 1 1-1H13a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-2.5M3 5.5h6.5a1 1 0 0 1 1 1V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1Z",
+    check: "m3 8.5 3 3 7-7",
+    unsubscribe: "M2 4.5h12v7.5H2ZM2.5 5l5.5 4 5.5-4",
+    expand: "m4.5 6 3.5-3.5L11.5 6M4.5 10l3.5 3.5 3.5-3.5",
+    collapse: "m4.5 2.5 3.5 3.5 3.5-3.5M4.5 13.5 8 10l3.5 3.5",
   };
   function icon(name) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -189,6 +197,94 @@
     }
     while (depth-- > 0) html += "</blockquote>";
     return `<div class="tt-plain">${html}</div>`;
+  }
+
+  function formatSize(bytes) {
+    const n = Number(bytes) || 0;
+    const fmt = (v, unit) => `${v.toLocaleString(locale, { maximumFractionDigits: v < 10 ? 1 : 0 })} ${unit}`;
+    if (n < 1024) return fmt(n, "B");
+    if (n < 1024 * 1024) return fmt(n / 1024, "KB");
+    return fmt(n / 1024 / 1024, "MB");
+  }
+
+  // ------------------------------------------------------------ Códigos
+
+  // One-time codes (Apple Mail, Gmail): a 4-8 character token close to a word
+  // like "code" or "código". Postal codes, orders, phones and years are skipped.
+  const CODE_WORDS = /(?:\b(?:pin|otp|2fa|tan)\b|code|c[oó]digo|codice|passcode|verif|v[ée]rif|bestätigung|sicherheits|authenti|autentica|one[- ]time|contrase[ñn]a|password|passwort|kennwort|mot de passe|senha|clave)/i;
+  const NOT_CODE = /(?:postal|post ?code|zip|plz|cp\b|cep\b|phone|tel[ée]?fono|\btel\b|fax|order|pedido|commande|bestell|ordine|invoice|factura|facture|rechnung|fattura|ref(?:erence|erencia)?\b|account|cuenta|konto|iban|tracking|seguimiento|ticket|case|caso|n[ºo°]\.?\s*$|#\s*$)/i;
+  const CODE_TOKEN = /(?<![\p{L}\p{N}#€$£@\/.:_-])(\d{3}[ -]\d{3}|\d{4,8}|(?=[A-Z0-9-]*\d)(?=[A-Z0-9-]*[A-Z])[A-Z0-9]{3,4}-?[A-Z0-9]{2,4})(?![\p{L}\p{N}%€$£@\/_]|[.,:-]\p{N})/gu;
+
+  /** The one-time code in a message's text, or null. */
+  function findCode(text) {
+    text = String(text || "").slice(0, 4000);
+    if (!CODE_WORDS.test(text)) return null;
+    for (const m of text.matchAll(CODE_TOKEN)) {
+      const token = m[1];
+      const before = text.slice(Math.max(0, m.index - 70), m.index);
+      const after = text.slice(m.index + token.length, m.index + token.length + 30);
+      const near = text.slice(Math.max(0, m.index - 28), m.index);
+      if (NOT_CODE.test(near)) continue;
+      const digitsOnly = /^[\d -]+$/.test(token);
+      if (digitsOnly && /^(19|20)\d\d$/.test(token)) continue; // a year
+      // Alphanumeric codes only right after the word, to skip product names.
+      if (!digitsOnly && !CODE_WORDS.test(before.slice(-40))) continue;
+      if (!CODE_WORDS.test(before) && !CODE_WORDS.test(after)) continue;
+      return digitsOnly ? token.replace(/[ -]/g, "") : token;
+    }
+    return null;
+  }
+
+  // ------------------------------------------------------------ Rastreadores
+
+  // Tracking pixels (Apple Mail, Hey): tiny or hidden remote images, and the
+  // open-tracking addresses of the usual mailing services.
+  const TRACKER_URL = new RegExp(
+    [
+      "\\/(?:track|trk|tracking)\\/(?:open|o|view)\\b",
+      "\\/wf\\/open",
+      "\\/open\\.(?:php|aspx|gif|png)",
+      "\\/e\\/o\\/",
+      "\\/mpss\\/o\\/",
+      "\\/o\\.gif",
+      "\\/ss\\/o\\/",
+      "[?&](?:open|trk|tracking)=",
+      "[\\/._-](?:pixel|beacon)(?:\\.(?:gif|png)|[\\/?_-]|$)",
+      "list-manage\\.com\\/track",
+      "mailtrack\\.io",
+      "sidekickopen",
+      "hubspotemail\\.net",
+      "t\\.hubspot",
+      "mandrillapp\\.com\\/track",
+      "sendgrid\\.net\\/(?:wf|mpss)",
+      "superhuman\\.com",
+      "mixmax\\.com\\/api\\/track",
+      "yesware\\.com",
+      "bananatag",
+      "getnotify\\.com",
+      "mailfoogae\\.appspot",
+      "streak\\.com",
+      "cirrusinsight",
+      "emltrk",
+      "mailstat\\.us",
+      "pardot\\.com",
+      "exct\\.net",
+      "rs6\\.net\\/on\\.jsp",
+      "mktotrk|mkto-",
+      "awstrack\\.me",
+    ].join("|"),
+    "i"
+  );
+
+  function isTracker(img) {
+    const src = img.getAttribute("src") || "";
+    if (!REMOTE.test(src)) return false;
+    if (TRACKER_URL.test(src)) return true;
+    const dims = ["width", "height"].map((a) => parseFloat(img.getAttribute(a))).filter(Number.isFinite);
+    if (dims.length && dims.every((d) => d <= 2)) return true;
+    const style = (img.getAttribute("style") || "").toLowerCase().replace(/\s+/g, "");
+    if (/display:none|visibility:hidden|opacity:0(?:[;!]|$)/.test(style)) return true;
+    return /(?:^|;)width:[0-2](?:px)?(?:[;!]|$)/.test(style) && /(?:^|;)height:[0-2](?:px)?(?:[;!]|$)/.test(style);
   }
 
   // ------------------------------------------------------------ Citas
@@ -443,9 +539,63 @@
     :host([data-style="cards"]) .list > .msg .body { padding-inline-end: 10px; }
     :host([data-style="cards"]) .group { border-bottom: 0; padding: 2px 0; }
 
+    /* Paperclip on messages with attachments. */
+    .clip { display: inline-flex; color: var(--fg-3); }
+    .clip svg, .notice svg, .file svg, .bar svg {
+      width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .notice .shield { display: inline-flex; align-items: center; gap: 4px; }
+
+    /* Attachments of a message in the thread (Gmail, Apple Mail). */
+    .files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .file {
+      appearance: none; display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+      border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--fg);
+      font: 12px/1.3 var(--tt-font, -apple-system, system-ui, sans-serif); padding: 5px 9px; cursor: pointer;
+    }
+    .file:hover { background: var(--hover); }
+    .file .fname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 28ch; }
+    .file .fsize { color: var(--fg-3); font-variant-numeric: tabular-nums; }
+
+    /* Expand all / collapse all (Gmail). */
+    .bar { display: flex; justify-content: flex-end; padding: 2px 0 4px; }
+    .bar button {
+      appearance: none; border: 0; background: transparent; color: var(--fg-2); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; border-radius: 6px; padding: 3px 7px;
+      font: 500 12px/1 var(--tt-font, -apple-system, system-ui, sans-serif);
+    }
+    .bar button:hover { background: var(--btn); color: var(--fg); }
+
     /* Smooth hover and focus. */
     .head, button { transition: background-color 120ms ease, color 120ms ease; }
     @media (prefers-reduced-motion: reduce) { .head, button { transition: none; } }
+  `;
+
+  /** Bar above the shown message: one-time code and unsubscribe. */
+  const TOOLS_CSS = `
+    :host {
+      all: initial; display: block; margin: 2px 0 14px;
+      font: 12px/1.3 var(--tt-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif);
+      --fg: var(--tt-fg, #232324);
+      --fg-2: color-mix(in srgb, var(--fg) 58%, transparent);
+      --line: color-mix(in srgb, var(--fg) 14%, transparent);
+      --accent: var(--tt-accent, #187df6);
+      color: var(--fg);
+    }
+    .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      appearance: none; display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg);
+      font: inherit; padding: 5px 11px 5px 9px; cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+    button:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    button.done { border-color: color-mix(in srgb, var(--accent) 50%, transparent); color: var(--accent); }
+    svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .code { font: 600 13px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 1px; }
+    .hint { color: var(--fg-2); }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
   `;
 
   // ------------------------------------------------------------ HTML seguro
@@ -456,11 +606,22 @@
   /**
    * Limpia el HTML de un mensaje del hilo para pintarlo en shadow DOM: sin
    * scripts, formularios ni marcos, y sin contenido remoto salvo que se pida.
-   * Devuelve { node, remote } donde remote indica si se bloqueó algo.
+   * Devuelve { node, remote, trackers }: remote indica si se bloqueó algo y
+   * trackers cuántas imágenes de seguimiento se quitaron (siempre, aunque se
+   * permita el contenido remoto, si el ajuste blockTrackers está activo).
    */
   function sanitize(html, allowRemote) {
     const doc = new DOMParser().parseFromString(html, "text/html");
     let remote = false;
+    let trackers = 0;
+    if (SETTINGS.blockTrackers !== false) {
+      for (const img of doc.querySelectorAll("img")) {
+        if (isTracker(img)) {
+          img.remove();
+          trackers++;
+        }
+      }
+    }
     doc.querySelectorAll("script, noscript, iframe, frame, frameset, object, embed, applet, form, input, textarea, select, button, link, meta, base, title, svg script").forEach((n) => n.remove());
     const css = [...doc.querySelectorAll("style")].map((st) => {
       const text = st.textContent;
@@ -511,7 +672,7 @@
       wrap.append(st);
     }
     wrap.append(...[...doc.body.childNodes].map((n) => document.importNode(n, true)));
-    return { node: wrap, remote };
+    return { node: wrap, remote, trackers };
   }
 
   /** Text and background color of the displayed message. */
@@ -555,6 +716,9 @@
       this.settings = data.settings;
       this.bodies = new Map();
       this.renderers = new Map();
+      /** Every card's controls, and the "N more" groups not yet opened. */
+      this.cards = [];
+      this.groups = new Set();
     }
 
     /** Fills in the previews that the first response didn't include. */
@@ -591,6 +755,7 @@
       this.header = this.host(HEADER_ID);
 
       // The older messages can be grouped; the newer ones are always listed.
+      if (above.length + below.length >= 2) this.before.shadowRoot.append(this.bar());
       this.before.shadowRoot.append(this.list(above, !newestFirst));
 
       // Cabecera del mensaje mostrado (el cuerpo es el nativo).
@@ -600,6 +765,8 @@
       else this.after.remove();
 
       this.place(below.length > 0);
+      // Unread messages open in microtasks: the label follows them.
+      queueMicrotask(() => this.updateBar());
       this.scroll();
       this.loadSnippets();
     }
@@ -623,9 +790,13 @@
           const items = group;
           const btn = el("button", { class: "more", text: t("moreMessages", `${items.length} mensajes más`, [String(items.length)]) });
           const row = el("div", { class: "group" }, btn);
-          btn.addEventListener("click", () => {
+          const openGroup = () => {
+            this.groups.delete(openGroup);
             row.replaceWith(...items.map((m) => this.card(m, false)));
-          });
+            this.updateBar();
+          };
+          this.groups.add(openGroup);
+          btn.addEventListener("click", openGroup);
           list.append(row);
         }
         group = [];
@@ -642,6 +813,35 @@
       });
       flushGroup();
       return list;
+    }
+
+    /** "Expand all" / "Collapse all" button above the thread. */
+    bar() {
+      this.barButton = el("button", { type: "button" });
+      this.barButton.addEventListener("click", () => {
+        if (this.allOpen()) {
+          for (const c of this.cards) c.close();
+        } else {
+          for (const open of [...this.groups]) open();
+          for (const c of this.cards) c.open();
+        }
+        this.updateBar();
+      });
+      this.updateBar();
+      return el("div", { class: "bar" }, this.barButton);
+    }
+
+    allOpen() {
+      return !this.groups.size && this.cards.length > 0 && this.cards.every((c) => c.isOpen());
+    }
+
+    updateBar() {
+      const b = this.barButton;
+      if (!b) return;
+      const open = this.allOpen();
+      const label = open ? t("collapseAll", "Collapse all") : t("expandAll", "Expand all");
+      b.replaceChildren(icon(open ? "collapse" : "expand"), document.createTextNode(label));
+      b.setAttribute("aria-expanded", String(open));
     }
 
     host(id) {
@@ -722,7 +922,12 @@
         });
         actions.append(b);
       }
-      const right = el("div", { class: "right" }, el("span", { class: "date", text: formatDate(m.date), title: fullDate(m.date) }), actions);
+      let clip = null;
+      if (m.hasAttachments) {
+        clip = el("span", { class: "clip", title: t("hasAttachments", "Has attachments") });
+        clip.append(icon("clip"));
+      }
+      const right = el("div", { class: "right" }, clip, el("span", { class: "date", text: formatDate(m.date), title: fullDate(m.date) }), actions);
       const to = [...(m.recipients || []), ...(m.ccList || [])].map(shortName);
       const sub = el("div", {
         class: "sub",
@@ -764,14 +969,22 @@
           }
         }
       };
+      const close = () => {
+        if (wrap.classList.contains("collapsed")) return;
+        wrap.classList.add("collapsed");
+        body.hidden = true;
+        render();
+      };
       const toggle = () => {
         if (wrap.classList.contains("collapsed")) open();
-        else {
-          wrap.classList.add("collapsed");
-          body.hidden = true;
-          render();
-        }
+        else close();
+        this.updateBar();
       };
+      this.cards.push({
+        open: () => wrap.classList.contains("collapsed") && open(),
+        close,
+        isOpen: () => !wrap.classList.contains("collapsed"),
+      });
       head.addEventListener("click", (e) => {
         if (e.target.closest("button")) return;
         toggle();
@@ -794,6 +1007,22 @@
       return wrap;
     }
 
+    /** Chips for the attachments of a message of the thread. */
+    files(m, attachments) {
+      if (!attachments.length) return null;
+      const wrap = el("div", { class: "files", role: "list", "aria-label": t("attachments", "Attachments") });
+      for (const a of attachments) {
+        const name = a.name || t("attachment", "Attachment");
+        const b = el("button", { class: "file", type: "button", role: "listitem", title: t("openAttachment", `Open ${name}`, [name]) });
+        b.append(icon("clip"), el("span", { class: "fname", text: name }), a.size ? el("span", { class: "fsize", text: formatSize(a.size) }) : null);
+        b.addEventListener("click", () => {
+          send({ cmd: "tt:openAttachment", id: m.id, partName: a.partName }).catch((e) => console.error("Thunder Theme:", e));
+        });
+        wrap.append(b);
+      }
+      return wrap;
+    }
+
     async fillBody(m, container, marksRead = true) {
       container.replaceChildren(el("div", { class: "loading", text: t("loading", "Cargando…") }));
       let body;
@@ -805,6 +1034,7 @@
         return;
       }
       const isHtml = body.html != null;
+      const files = this.files(m, body.attachments || []);
       const draw = (allowRemote) => {
         // Cada cuerpo en su propio shadow root: su CSS no sale de ahí.
         const invert = isHtml && SETTINGS.htmlCard === "dark" && pageColors().dark;
@@ -814,9 +1044,11 @@
         base.textContent = MAIL_CSS;
         root.append(base);
         let remote = false;
+        let trackers = 0;
         if (isHtml) {
           const out = sanitize(body.html, allowRemote);
           remote = out.remote;
+          trackers = out.trackers;
           root.append(out.node);
         } else {
           const wrap = document.createElement("div");
@@ -850,15 +1082,94 @@
           send({ cmd: "tt:openLink", url: a.href });
         });
         const nodes = [];
+        const notice = [];
         if (remote && !allowRemote) {
           const btn = el("button", { text: t("showImages", "Mostrar imágenes") });
           btn.addEventListener("click", () => draw(true));
-          nodes.push(el("div", { class: "notice" }, el("span", { text: t("remoteBlocked", "Se ha bloqueado el contenido remoto.") }), btn));
+          notice.push(el("span", { text: t("remoteBlocked", "Se ha bloqueado el contenido remoto.") }), btn);
         }
+        if (trackers) {
+          const label = trackers === 1 ? t("trackerBlocked", "1 tracker blocked") : t("trackersBlocked", `${trackers} trackers blocked`, [String(trackers)]);
+          const shield = el("span", { class: "shield", title: t("trackersHint", "Invisible images that tell the sender when you open the message.") });
+          shield.append(icon("shield"), document.createTextNode(label));
+          notice.push(shield);
+        }
+        if (notice.length) nodes.push(el("div", { class: "notice" }, ...notice));
         nodes.push(host);
+        if (files) nodes.push(files);
         container.replaceChildren(...nodes);
       };
       draw(false);
+    }
+  }
+
+  // ------------------------------------------------------------ Herramientas
+
+  /**
+   * Bar above the shown message (Gmail, Apple Mail, Outlook): copy a one-time
+   * code, and unsubscribe from a mailing list. Created only when needed.
+   */
+  class Tools {
+    constructor() {
+      this.host = null;
+      this.row = null;
+    }
+
+    ensure() {
+      if (this.host?.isConnected) return this.row;
+      document.getElementById(TOOLS_ID)?.remove();
+      const host = document.createElement("div");
+      host.id = TOOLS_ID;
+      host.style.setProperty("--tt-fg", pageColors().fg);
+      const root = host.attachShadow({ mode: "open" });
+      const style = document.createElement("style");
+      style.textContent = TOOLS_CSS;
+      this.row = el("div", { class: "tools" });
+      root.append(style, this.row);
+      // After the conversation header or the labels, else at the top.
+      const anchor = document.getElementById(HEADER_ID) || document.getElementById("thunder-tags-bar");
+      if (anchor) anchor.after(host);
+      else document.body.prepend(host);
+      this.host = host;
+      return this.row;
+    }
+
+    code(code) {
+      const label = el("span", { text: t("copyCode", "Copy code") });
+      const b = el("button", { type: "button", title: t("copyCodeHint", "Copy the one-time code to the clipboard") });
+      b.append(icon("copy"), label, el("span", { class: "code", text: code }));
+      b.addEventListener("click", async () => {
+        try {
+          await send({ cmd: "tt:copy", text: code });
+        } catch {
+          try {
+            await navigator.clipboard.writeText(code);
+          } catch (e) {
+            console.error("Thunder Theme:", e);
+            return;
+          }
+        }
+        b.classList.add("done");
+        b.firstChild.replaceWith(icon("check"));
+        label.textContent = t("copied", "Copied");
+        clearTimeout(b._t);
+        b._t = setTimeout(() => {
+          b.classList.remove("done");
+          b.firstChild.replaceWith(icon("copy"));
+          label.textContent = t("copyCode", "Copy code");
+        }, 2000);
+      });
+      this.ensure().prepend(b);
+    }
+
+    unsubscribe(info) {
+      const hint = info.kind === "web" ? t("unsubscribeWeb", "Opens the sender's unsubscribe page in your browser") : t("unsubscribeMail", "Writes the unsubscribe email for you to send");
+      const b = el("button", { type: "button", title: info.list ? `${info.list} · ${hint}` : hint });
+      b.append(icon("unsubscribe"), el("span", { text: t("unsubscribe", "Unsubscribe") }));
+      b.addEventListener("click", () => {
+        send({ cmd: "tt:openLink", url: info.url }).catch((e) => console.error("Thunder Theme:", e));
+      });
+      this.ensure().append(b);
     }
   }
 
@@ -869,6 +1180,7 @@
 
   // At document_start: the request goes out while the message is still parsing.
   const dataPromise = send({ cmd: "tt:conversation" }).catch(() => null);
+  const unsubscribePromise = send({ cmd: "tt:unsubscribe" }).catch(() => null);
   const domReady = new Promise((resolve) => {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", resolve, { once: true });
     else resolve();
@@ -894,7 +1206,21 @@
         console.error("Thunder Theme:", e);
       }
     }
+    const tools = new Tools();
+    if (SETTINGS.copyCodes) {
+      try {
+        // innerText leaves out the folded quotes and the theme's own blocks.
+        const code = findCode(document.body.innerText);
+        if (code) tools.code(code);
+      } catch (e) {
+        console.error("Thunder Theme:", e);
+      }
+    }
     reveal();
+    if (SETTINGS.unsubscribe) {
+      const info = await unsubscribePromise;
+      if (info?.url) tools.unsubscribe(info);
+    }
   }
 
   start();
