@@ -16,6 +16,9 @@
   --mt-chip-bg: #ededed;
   --mt-star: #f5b301;
   --mt-radius: 7px;
+  --mt-radius-sm: 6px;
+  --mt-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.04);
+  --mt-ease: 120ms ease;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -31,13 +34,69 @@
     --mt-select-unfocused: #343434;
     --mt-sidebar-select: #3c3c3c;
     --mt-chip-bg: #3a3a3a;
+    --mt-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
   }
+
+  /* Dark palettes (setting): pure black for OLED screens, or a deep blue. */
+  :root[thunder-theme][tt-dark-palette="black"] {
+    --mt-bg: #000000;
+    --mt-sidebar-base: #121212;
+    --mt-divider: #000000;
+    --mt-sep: #222222;
+    --mt-select-unfocused: #262626;
+    --mt-sidebar-select: #2c2c2c;
+    --mt-chip-bg: #2a2a2a;
+  }
+
+  :root[thunder-theme][tt-dark-palette="midnight"] {
+    --mt-bg: #161b26;
+    --mt-sidebar-base: #1d2331;
+    --mt-divider: #0d1018;
+    --mt-fg: #dfe3ec;
+    --mt-fg-2: #8f98ab;
+    --mt-sep: #262d3c;
+    --mt-hover: rgba(160, 180, 255, 0.05);
+    --mt-select-unfocused: #29303f;
+    --mt-sidebar-select: #2e3647;
+    --mt-chip-bg: #2c3446;
+  }
+}
+
+/* Sidebar on the same background as the list (setting). */
+:root[thunder-theme][tt-sidebar-style="plain"] {
+  --mt-sidebar: var(--mt-bg);
+}
+
+/* Corners (setting). */
+:root[thunder-theme][tt-corners="square"] {
+  --mt-radius: 3px;
+  --mt-radius-sm: 3px;
+}
+
+:root[thunder-theme][tt-corners="round"] {
+  --mt-radius: 11px;
+  --mt-radius-sm: 8px;
+}
+
+/* Flag (star) colour (setting). */
+:root[thunder-theme][tt-flag-color="red"] {
+  --mt-star: #e5484d;
+}
+
+:root[thunder-theme][tt-flag-color="accent"] {
+  --mt-star: var(--mt-accent);
 }
 
 /* Sidebar tinted with the accent colour (setting). */
 :root[thunder-theme][tt-sidebar-style="tinted"] {
   --mt-sidebar: color-mix(in srgb, var(--mt-accent) 7%, var(--mt-sidebar-base));
   --mt-sidebar-select: color-mix(in srgb, var(--mt-accent) 18%, var(--mt-sidebar-base));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[thunder-theme] {
+    --mt-ease: 0s;
+  }
 }
 
 /* High contrast / forced colours: hand everything back to system colours. */
@@ -56,5 +115,6 @@
     --mt-select-unfocused: SelectedItem;
     --mt-sidebar-select: SelectedItem !important;
     --mt-chip-bg: Canvas;
+    --mt-shadow: none;
   }
 }

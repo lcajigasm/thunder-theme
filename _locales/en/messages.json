@@ -3,7 +3,7 @@
     "message": "Thunder Theme"
   },
   "extDescription": {
-    "message": "A clean, modern look for Thunderbird: avatars, a refined message list and a Gmail-style conversation view."
+    "message": "A clean, modern look for Thunderbird with a Gmail-style conversation view, avatars and ready-made Apple Mail, Outlook and Gmail-style looks. Highly configurable."
   },
   "yesterday": {
     "message": "Yesterday"
@@ -325,5 +325,209 @@
   },
   "pvChip3": {
     "message": "Team"
+  },
+  "secLooks": {
+    "message": "Style"
+  },
+  "optLooksLead": {
+    "message": "Start from a ready-made look, then fine-tune anything below. Styles also set the window layout."
+  },
+  "lookThunder": {
+    "message": "Thunder"
+  },
+  "lookThunderDesc": {
+    "message": "Clean and modern, inspired by Mimestream"
+  },
+  "lookApple": {
+    "message": "Apple Mail style"
+  },
+  "lookAppleDesc": {
+    "message": "System accent, grey monograms, newest message on top"
+  },
+  "lookOutlook": {
+    "message": "Outlook style"
+  },
+  "lookOutlookDesc": {
+    "message": "Accent bars for unread and selected mail, red flags"
+  },
+  "lookGmail": {
+    "message": "Gmail style"
+  },
+  "lookGmailDesc": {
+    "message": "Bold unread mail, filled folder selection, round corners"
+  },
+  "lookCompact": {
+    "message": "Compact"
+  },
+  "lookCompactDesc": {
+    "message": "Two-line cards, no avatars, dense spacing"
+  },
+  "lookCustom": {
+    "message": "Customized"
+  },
+  "lookApplied": {
+    "message": "Style applied"
+  },
+  "optUndo": {
+    "message": "Undo"
+  },
+  "optSearch": {
+    "message": "Search settings"
+  },
+  "optNoResults": {
+    "message": "No settings match your search."
+  },
+  "optSections": {
+    "message": "Sections"
+  },
+  "secLayout": {
+    "message": "Window layout"
+  },
+  "optLayoutLead": {
+    "message": "Thunderbird settings: they apply to every window."
+  },
+  "optPaneLayout": {
+    "message": "Panes"
+  },
+  "valClassic": {
+    "message": "Classic"
+  },
+  "valWide": {
+    "message": "Wide"
+  },
+  "valVertical": {
+    "message": "Three columns"
+  },
+  "optListView": {
+    "message": "Message list view"
+  },
+  "valCards": {
+    "message": "Cards"
+  },
+  "valTable": {
+    "message": "Table"
+  },
+  "optCardRows": {
+    "message": "Lines per card"
+  },
+  "optDensity": {
+    "message": "Density"
+  },
+  "optDensityHint": {
+    "message": "Spacing of lists, toolbars and menus"
+  },
+  "valCompact": {
+    "message": "Compact"
+  },
+  "valNormal": {
+    "message": "Default"
+  },
+  "valRelaxed": {
+    "message": "Relaxed"
+  },
+  "optCorners": {
+    "message": "Corners"
+  },
+  "valSquare": {
+    "message": "Square"
+  },
+  "valSoft": {
+    "message": "Soft"
+  },
+  "valRound": {
+    "message": "Round"
+  },
+  "optDarkPalette": {
+    "message": "Dark mode palette"
+  },
+  "optDarkPaletteHint": {
+    "message": "Used when Thunderbird is in dark mode"
+  },
+  "valGraphite": {
+    "message": "Graphite"
+  },
+  "valBlack": {
+    "message": "Black"
+  },
+  "valMidnight": {
+    "message": "Midnight"
+  },
+  "valPlainSidebar": {
+    "message": "Same as list"
+  },
+  "valBar": {
+    "message": "Accent bar"
+  },
+  "optUnreadAccent": {
+    "message": "Unread subjects in the accent color"
+  },
+  "optFlagColor": {
+    "message": "Star color"
+  },
+  "valGold": {
+    "message": "Gold"
+  },
+  "valRed": {
+    "message": "Red"
+  },
+  "optFolderSelection": {
+    "message": "Selected folder"
+  },
+  "optConversationOrder": {
+    "message": "Order"
+  },
+  "valOldest": {
+    "message": "Oldest first"
+  },
+  "valNewest": {
+    "message": "Newest first"
+  },
+  "optConversationStyle": {
+    "message": "Message layout"
+  },
+  "valFlat": {
+    "message": "List"
+  },
+  "optHeaderStyle": {
+    "message": "Message header"
+  },
+  "valLarge": {
+    "message": "Large subject"
+  },
+  "optLineHeight": {
+    "message": "Line spacing"
+  },
+  "secBackup": {
+    "message": "Backup"
+  },
+  "optBackupLead": {
+    "message": "Save your settings to a file, or load them on another computer."
+  },
+  "optExport": {
+    "message": "Export…"
+  },
+  "optImport": {
+    "message": "Import…"
+  },
+  "optImported": {
+    "message": "Settings imported"
+  },
+  "optImportError": {
+    "message": "That file doesn't contain Thunder Theme settings"
+  },
+  "optResetDone": {
+    "message": "Defaults restored"
+  },
+  "secPreviewFolders": {
+    "message": "Folders"
+  },
+  "pvInbox": {
+    "message": "Inbox"
+  },
+  "pvSent": {
+    "message": "Sent"
+  },
+  "pvArchive": {
+    "message": "Archive"
   }
 }

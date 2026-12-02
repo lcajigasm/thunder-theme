@@ -267,7 +267,7 @@
     :host { display: block; }
     .tt-mail {
       font-size: var(--tt-body-size, 14px);
-      line-height: 1.5;
+      line-height: var(--tt-line-height, 1.5);
       font-family: var(--tt-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif);
       color: var(--tt-fg, #232324);
       word-wrap: break-word;
@@ -348,8 +348,9 @@
       letter-spacing: 0.2px;
     }
     .from { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
-    .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .email { color: var(--fg-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .name { flex: 0 1 auto; min-width: 4em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* The address gives way first when space is short. */
+    .email { flex: 0 1000 auto; min-width: 0; color: var(--fg-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .msg.collapsed .email, :host([data-hide-email]) .email { display: none; }
     .unread-dot {
       flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%;
@@ -398,7 +399,7 @@
     .notice button:hover, .more:hover { background: var(--btn-hover); }
     .loading { color: var(--fg-3); font-size: 12px; padding: 4px 0 8px; }
 
-    .tt-plain { white-space: pre-wrap; word-wrap: break-word; font-size: var(--tt-body-size, 14px); line-height: 1.5; }
+    .tt-plain { white-space: pre-wrap; word-wrap: break-word; font-size: var(--tt-body-size, 14px); line-height: var(--tt-line-height, 1.5); }
     .tt-plain blockquote { margin: 0; padding-inline-start: 10px; border-inline-start: 2px solid var(--line); color: var(--fg-2); }
     .tt-plain a { color: var(--accent); }
 
@@ -409,6 +410,26 @@
     .current { padding-bottom: 2px; border-bottom: 0; }
     .current .head { padding-top: 14px; }
     .recipients-full { color: var(--fg-2); }
+
+    /* Cards style (Apple Mail, Outlook): each message in its own card. */
+    :host([data-style="cards"]) .list { gap: 8px; border-top: 0; }
+    :host([data-style="cards"]#${BEFORE_ID}) .list { margin: 8px 0 6px; }
+    :host([data-style="cards"]#${AFTER_ID}) .list { margin-top: 22px; }
+    :host([data-style="cards"]) .list > .msg {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 1px 3px color-mix(in srgb, var(--fg) 7%, transparent);
+      background: color-mix(in srgb, var(--fg) 1.5%, transparent);
+      padding: 0 4px;
+    }
+    :host([data-style="cards"][data-dark]) .list > .msg { background: color-mix(in srgb, var(--fg) 4%, transparent); }
+    :host([data-style="cards"]) .list > .msg .head { border-radius: 10px; }
+    :host([data-style="cards"]) .list > .msg .body { padding-inline-end: 10px; }
+    :host([data-style="cards"]) .group { border-bottom: 0; padding: 2px 0; }
+
+    /* Smooth hover and focus. */
+    .head, button { transition: background-color 120ms ease, color 120ms ease; }
+    @media (prefers-reduced-motion: reduce) { .head, button { transition: none; } }
   `;
 
   // ------------------------------------------------------------ HTML seguro
@@ -494,6 +515,7 @@
     node.toggleAttribute("data-dark", dark);
     node.toggleAttribute("data-hide-email", SETTINGS.showEmail === false);
     node.setAttribute("data-html-card", SETTINGS.htmlCard || "card");
+    node.setAttribute("data-style", SETTINGS.conversationStyle || "flat");
   }
 
   /** Settings that apply to the whole message document. */
@@ -504,6 +526,7 @@
     if (s.fontStack) root.style.setProperty("--tt-font", s.fontStack);
     root.style.setProperty("--tt-accent", s.systemAccent ? "AccentColor" : s.accent || "#187df6");
     root.style.setProperty("--tt-body-size", `${s.bodySize || 14}px`);
+    root.style.setProperty("--tt-line-height", String((s.lineHeight || 150) / 100));
     if (s.readingWidth > 0) root.style.setProperty("--tt-reading-width", `${s.readingWidth}px`);
     else root.style.removeProperty("--tt-reading-width");
     root.classList.toggle("thunder-theme-centered", s.readingWidth > 0);
@@ -540,18 +563,40 @@
       const older = msgs.slice(0, idx);
       const newer = msgs.slice(idx + 1);
       const current = msgs[idx];
+      // Newest first (Apple Mail, Outlook): newer messages above the one shown,
+      // older ones below, both lists from newest to oldest.
+      const newestFirst = this.settings.conversationOrder === "newest";
+      const above = newestFirst ? newer.slice().reverse() : older;
+      const below = newestFirst ? older.slice().reverse() : newer;
 
       this.before = this.host(BEFORE_ID);
       this.after = this.host(AFTER_ID);
       this.header = this.host(HEADER_ID);
 
-      // Mensajes anteriores (con agrupación de los leídos intermedios).
+      // The older messages can be grouped; the newer ones are always listed.
+      this.before.shadowRoot.append(this.list(above, !newestFirst));
+
+      // Cabecera del mensaje mostrado (el cuerpo es el nativo).
+      this.header.shadowRoot.append(this.currentHead(current));
+
+      if (below.length) this.after.shadowRoot.append(this.list(below, newestFirst));
+      else this.after.remove();
+
+      this.place(below.length > 0);
+      this.scroll();
+      this.loadSnippets();
+    }
+
+    /**
+     * A list of collapsed (or, if unread, expanded) messages. With grouping,
+     * the first and the last two stay visible and the read ones in between
+     * collapse into a "N more messages" button.
+     */
+    list(items, groupable) {
       const list = el("div", { class: "list" });
       const expand = (m) => this.settings.expandUnread && !m.read;
-      const firstUnreadIdx = older.findIndex(expand);
-      // Se muestran siempre el primero y los dos últimos; el resto contraído en
-      // un grupo, salvo los no leídos.
-      const collapsible = older.length > (this.settings.groupAfter || 4);
+      const firstUnreadIdx = items.findIndex(expand);
+      const collapsible = groupable && items.length > (this.settings.groupAfter || 4);
       let group = [];
       const flushGroup = () => {
         if (!group.length) return;
@@ -568,9 +613,9 @@
         }
         group = [];
       };
-      older.forEach((m, i) => {
+      items.forEach((m, i) => {
         const auto = expand(m);
-        const keep = !collapsible || i === 0 || i >= older.length - 2 || auto || i === firstUnreadIdx;
+        const keep = !collapsible || i === 0 || i >= items.length - 2 || auto || i === firstUnreadIdx;
         if (keep) {
           flushGroup();
           list.append(this.card(m, auto));
@@ -579,20 +624,7 @@
         }
       });
       flushGroup();
-      this.before.shadowRoot.append(list);
-
-      // Cabecera del mensaje mostrado (el cuerpo es el nativo).
-      this.header.shadowRoot.append(this.currentHead(current));
-
-      // Mensajes posteriores.
-      const afterList = el("div", { class: "list" });
-      for (const m of newer) afterList.append(this.card(m, expand(m)));
-      if (newer.length) this.after.shadowRoot.append(afterList);
-      else this.after.remove();
-
-      this.place();
-      this.scroll();
-      this.loadSnippets();
+      return list;
     }
 
     host(id) {
@@ -608,12 +640,12 @@
     }
 
     /** Coloca los bloques: antes del cuerpo (tras la franja de etiquetas) y al final. */
-    place() {
+    place(hasAfter) {
       const body = document.body;
       const tags = document.getElementById("thunder-tags-bar");
       if (tags) tags.after(this.before, this.header);
       else body.prepend(this.before, this.header);
-      if (this.after.isConnected || this.data.messages.at(-1).id !== this.data.currentId) body.append(this.after);
+      if (hasAfter) body.append(this.after);
     }
 
     /** Deja a la vista el primer no leído desplegado o, si no hay, el mensaje mostrado. */

@@ -20,6 +20,15 @@
   background: transparent;
 }
 
+:root[thunder-theme] #message_list > li:hover,
+:root[thunder-theme] .message:hover {
+  background: var(--mt-hover);
+}
+
+:root[thunder-theme] button {
+  border-radius: var(--mt-radius-sm);
+}
+
 :root[thunder-theme] .snippet,
 :root[thunder-theme] .date {
   color: var(--mt-fg-2);

@@ -10,6 +10,18 @@ Thunderbird extension that gives the client a look inspired by **Mimestream** an
 | --- | --- | --- |
 | ![](docs/screenshots/en/2-conversation-dark.png) | ![](docs/screenshots/en/3-customized.png) | ![](docs/screenshots/en/4-settings.png) |
 
+## Ready-made styles
+
+Pick a starting point in the settings page, then fine-tune anything. Each style also sets Thunderbird's window layout and density, and **Undo** puts back what you had.
+
+| Style | What it looks like |
+| --- | --- |
+| **Thunder** (default) | Clean and modern, inspired by Mimestream: coloured avatars, filled accent selection, blue unread dot. |
+| **Apple Mail style** | System accent colour, grey monograms, newest message on top, messages as cards, relaxed spacing. |
+| **Outlook style** | Accent bars for unread and selected mail, unread subjects in blue, red flags, compact header, newest first. |
+| **Gmail style** | Bold unread mail, tinted sidebar with a filled folder selection, round corners, conversation cards. |
+| **Compact** | Two-line cards, no avatars, compact density: fits the most mail on screen. |
+
 ## What it changes
 
 **Message list (cards view)**
@@ -38,6 +50,8 @@ Thunderbird extension that gives the client a look inspired by **Mimestream** an
 - Messages in the thread are shown without remote content until you press **Show images**. Scripts, forms and frames are always removed.
 - Plain-text mail is shown in the system font, not monospace.
 
+Avatars grow and shrink with Thunderbird's density, hover and selection changes are animated (unless the system asks for reduced motion), and lists use thin scrollbars.
+
 Light and dark mode follow Thunderbird automatically, and high contrast mode hands everything back to the system colours. It works on macOS, Windows and Linux (the system font and accent colour are used on each).
 
 ## Installation
@@ -62,13 +76,16 @@ Open **Add-ons and Themes → Thunder Theme → Preferences**. Changes apply ins
 
 | Section | Options |
 | --- | --- |
-| Appearance | Accent colour (palette or any colour), use the system accent colour, sidebar (grey or tinted with the accent), custom font |
-| Message list | Avatars on/off, shape (circle or rounded) and colours (one per sender or grey), selection (filled or tinted), unread indicator (dot and bold, dot only, bold only), label shape (rectangle or pill), separator lines, star and menu only on hover |
-| Folder pane | Folder icons (colour, accent or grey), unread counts (plain numbers or badges) |
-| Conversation | Conversation view on/off, open unread messages automatically, mark as read when expanding, group earlier read messages from N messages, show the address next to the name, relative or full dates, HTML mail in dark mode (light card, darkened or unchanged) |
-| Reading | Hide quoted text, message text size, maximum reading width (centred), proportional font for plain text |
+| Style | Thunder, Apple Mail style, Outlook style, Gmail style, Compact (see above) |
+| Appearance | Accent colour (palette or any colour), use the system accent colour, sidebar (grey, tinted with the accent, or the same as the list), corners (square, soft, round), dark mode palette (graphite, black for OLED screens, midnight blue), custom font |
+| Window layout | Panes (classic, wide, three columns), cards or table list, lines per card (2 or 3), density (compact, default, relaxed). These are Thunderbird's own settings. |
+| Message list | Avatars on/off, shape (circle or rounded) and colours (one per sender or grey), selection (filled, tinted or accent bar), unread indicator (dot and bold, dot only, bold only, accent bar), unread subjects in the accent colour, star colour (gold, red, accent), label shape (rectangle or pill), separator lines, star and menu only on hover |
+| Folder pane | Folder icons (colour, accent or grey), selected folder (grey, tinted, filled), unread counts (plain numbers or badges) |
+| Conversation | Conversation view on/off, order (oldest or newest first), layout (list or cards), open unread messages automatically, mark as read when expanding, group earlier read messages from N messages, show the address next to the name, relative or full dates, HTML mail in dark mode (light card, darkened or unchanged) |
+| Reading | Message header (large subject or compact), hide quoted text, message text size, line spacing, maximum reading width (centred), proportional font for plain text |
+| Backup | Export the settings to a JSON file and import them on another computer |
 
-**Reset to defaults** goes back to the original look.
+The page has a search box and section shortcuts, and live previews of the folder pane, the message list and the conversation. **Reset to defaults** goes back to the original look (with **Undo**).
 
 ## Packages and updates
 
@@ -95,6 +112,7 @@ To publish a version:
 2. Push a matching tag (for example `v0.3.0`). The workflow creates a GitHub release with both packages and `updates.json`, using the changelog section as release notes.
 3. ATN: the **first** version must be uploaded by hand on the [Developer Hub](https://addons.thunderbird.net/developers/) (ATN's API only accepts new versions of add-ons that already exist there). Everything to fill in — summary, description, categories, screenshots, icon, privacy policy and notes for the reviewer — is in [`docs/atn/LISTING.md`](docs/atn/LISTING.md).
 4. Later versions are submitted automatically as *listed* when the repository has the `ATN_API_KEY` and `ATN_API_SECRET` secrets ([ATN API credentials](https://addons.thunderbird.net/developers/addon/api/key/)). Without them, upload the `-atn.xpi` from the release by hand.
+5. To hold back ATN (for example while an earlier version is still in review), keep a `.github/atn-hold` file: tag pushes then only make the GitHub release. Delete it when you can submit again, and send a held tag with `gh workflow run build.yml --ref vX.Y.Z -f submit_to_atn=true`.
 
 ## Website
 
@@ -102,7 +120,7 @@ The GitHub Pages site (<https://lcajigasm.github.io/thunder-theme/>) is served f
 
 ## Screenshots
 
-`node scripts/screenshots.mjs [--lang en|es] [--langpack file.xpi]` regenerates `docs/screenshots/<lang>/*.png` (1280×800). It creates a throw-away Thunderbird profile with sample mail, installs the development build, and lets the extension capture its own window; your profile is never touched. It needs Thunderbird and ImageMagick. A Thunderbird build ships only its own language complete. Mozilla publishes no en-US language pack, so for English captures from a localized build download the en-US build of the same version and point `THUNDERBIRD` at it (it can run straight from the mounted `.dmg`); `--langpack` works for other languages.
+`node scripts/screenshots.mjs [--lang en|es] [--langpack file.xpi] [--out dir] [shot ...]` regenerates `docs/screenshots/<lang>/*.png` (1280×800). It creates a throw-away Thunderbird profile with sample mail, installs the development build, and lets the extension capture its own window; your profile is never touched. It needs Thunderbird and ImageMagick. A Thunderbird build ships only its own language complete. Mozilla publishes no en-US language pack, so for English captures from a localized build download the en-US build of the same version and point `THUNDERBIRD` at it (it can run straight from the mounted `.dmg`); `--langpack` works for other languages.
 
 ## How it works
 
