@@ -12,7 +12,7 @@ one carries `update_url`, which listed add-ons must not use.
 | Add-on URL (slug) | `thunder-theme` |
 | Categories (max 2) | Appearance and Customization · Message and News Reading |
 | Tags | theme, appearance, conversation view, threads, avatars, dark mode, modern, mimestream, gmail, cards |
-| Homepage | https://github.com/lcajigasm/thunder-theme |
+| Homepage | https://lcajigasm.github.io/thunder-theme/ |
 | Support site | https://github.com/lcajigasm/thunder-theme/issues |
 | Support email | *(optional, leave empty or add one)* |
 | License | MIT License |
