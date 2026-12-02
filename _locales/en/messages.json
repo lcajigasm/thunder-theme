@@ -647,6 +647,12 @@
   "unsubscribe": {
     "message": "Unsubscribe"
   },
+  "mailingListNamed": {
+    "message": "Mailing list"
+  },
+  "mailingList": {
+    "message": "This message is from a mailing list"
+  },
   "unsubscribeWeb": {
     "message": "Opens the sender's unsubscribe page in your browser"
   },

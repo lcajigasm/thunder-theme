@@ -647,6 +647,12 @@
   "unsubscribe": {
     "message": "Darse de baja"
   },
+  "mailingListNamed": {
+    "message": "Lista de correo"
+  },
+  "mailingList": {
+    "message": "Este mensaje es de una lista de correo"
+  },
   "unsubscribeWeb": {
     "message": "Abre en el navegador la página de baja del remitente"
   },

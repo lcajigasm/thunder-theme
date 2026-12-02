@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Sender pictures and company logos are shown whole instead of cropped and enlarged, and list avatars always stay round.
+- *Unsubscribe* and *Copy code* sit in a framed notice above the message that names the mailing list, instead of loose buttons over the mail.
+- The label strip that Thunder Tags adds above the message body is hidden: the header already shows those labels as tags.
+- Extension icons in the main toolbar (such as Thunder Tags' *Labels*) use the text colour, so they no longer look black in dark mode.
+- Narrow panes: the conversation header's actions wrap instead of running off the edge, the folder name in the list header no longer gets cut short by the counts, and *Quick filter* and *New message* turn into icons instead of truncated labels.
+
 ## 0.6.0
 
 **Helpers** (new settings section; ideas from Gmail, Apple Mail, Outlook and Hey)

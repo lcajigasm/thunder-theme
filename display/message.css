@@ -63,8 +63,11 @@ html.thunder-theme :is(#thunder-theme-before, #thunder-theme-header, #thunder-th
   margin-inline-start: -48px;
 }
 
-#thunder-tags-bar {
-  margin-top: 4px !important;
+/* Thunder Tags' label strip repeats the tags the message header already
+   shows (its labels are mirrored as native tags), and on an HTML mail it
+   floats over the sender's design: hide it in the body. */
+html.thunder-theme #thunder-tags-bar {
+  display: none !important;
 }
 
 @media print {

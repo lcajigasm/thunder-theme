@@ -140,7 +140,9 @@ async function unsubscribeOf(id) {
   const mail = urls.find((u) => /^mailto:[^@?]+@/i.test(u));
   const url = web || mail;
   if (!url) return null;
-  const list = (headers["list-id"]?.[0] || "").replace(/<[^>]*>/g, "").replace(/^"|"$/g, "").trim();
+  // "Name <id>" → Name; a bare "<it.example.com>" → it.example.com.
+  const listId = (headers["list-id"]?.[0] || "").trim();
+  const list = (listId.replace(/<[^>]*>/g, "").replace(/^"|"$/g, "").trim() || (listId.match(/<([^>]+)>/)?.[1] ?? "")).trim();
   return { url, kind: web ? "web" : "mail", list: list.slice(0, 80) };
 }
 

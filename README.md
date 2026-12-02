@@ -151,7 +151,7 @@ The styles and the patch depend on Thunderbird's internal markup. It was tested 
 
 ### Compatibility with Thunder Tags
 - This theme only restyles `.tt-chips` and `.tt-chip`. It doesn't change their layout or the `thread-card-tags` element that Thunder Tags watches.
-- The label strip that Thunder Tags puts above the message (`#thunder-tags-bar`) stays at the top of the conversation, next to the subject, as in Mimestream.
+- The label strip that Thunder Tags puts above the message body (`#thunder-tags-bar`) is hidden: Thunder Tags mirrors the labels as native tags, which the message header already shows.
 
 ## Debugging
 
