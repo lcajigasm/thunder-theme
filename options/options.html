@@ -35,6 +35,7 @@
       <a href="#h-conversation" data-i18n="secConversation"></a>
       <a href="#h-header" data-i18n="secHeader"></a>
       <a href="#h-reading" data-i18n="secReading"></a>
+      <a href="#h-helpers" data-i18n="secHelpers"></a>
       <a href="#h-backup" data-i18n="secBackup"></a>
     </div>
   </nav>
@@ -391,6 +392,23 @@
         <label class="row">
           <div class="label"><span data-i18n="optHtmlFont"></span><small data-i18n="optHtmlFontHint"></small></div>
           <input type="checkbox" class="switch" data-key="htmlFont">
+        </label>
+      </section>
+
+      <section aria-labelledby="h-helpers">
+        <h2 id="h-helpers" data-i18n="secHelpers"></h2>
+        <p class="section-lead" data-i18n="optHelpersLead"></p>
+        <label class="row">
+          <div class="label"><span data-i18n="optUnsubscribe"></span><small data-i18n="optUnsubscribeHint"></small></div>
+          <input type="checkbox" class="switch" data-key="unsubscribe">
+        </label>
+        <label class="row">
+          <div class="label"><span data-i18n="optCopyCodes"></span><small data-i18n="optCopyCodesHint"></small></div>
+          <input type="checkbox" class="switch" data-key="copyCodes">
+        </label>
+        <label class="row" data-depends="conversation">
+          <div class="label"><span data-i18n="optBlockTrackers"></span><small data-i18n="optBlockTrackersHint"></small></div>
+          <input type="checkbox" class="switch" data-key="blockTrackers">
         </label>
       </section>
 

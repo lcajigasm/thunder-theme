@@ -49,6 +49,13 @@ Pick a starting point in the settings page, then fine-tune anything. Each style 
 - Threads include your sent replies and remove duplicates such as Gmail's All Mail copies. This uses Gloda, with the folder thread as a fallback.
 - Messages in the thread are shown without remote content until you press **Show images**. Scripts, forms and frames are always removed.
 - Plain-text mail is shown in the system font, not monospace.
+- Attachments of the other messages appear as chips under each one (click to open), and a paperclip marks the messages that have them.
+- **Expand all** / **Collapse all** above the thread, as in Gmail.
+
+**Helpers** (ideas from Gmail, Apple Mail, Outlook and Hey; each can be turned off)
+- **Unsubscribe**: newsletters with a `List-Unsubscribe` header get an *Unsubscribe* button above the message. It opens the sender's unsubscribe page in your browser or, if the list only offers an address, writes the email for you to send. Nothing is sent on its own.
+- **Copy code**: when a message contains a one-time code ("Your verification code is 482913"), a button copies it. Postal codes, phone and order numbers and years are left alone.
+- **Tracking pixels**: in the conversation, invisible tracking images (tiny or hidden images and the open-tracking addresses of the usual mailing services) are removed even after *Show images*, and the message says how many there were.
 
 Avatars grow and shrink with Thunderbird's density, hover and selection changes are animated (unless the system asks for reduced motion), and lists use thin scrollbars.
 
@@ -91,6 +98,7 @@ Open **Add-ons and Themes → Thunder Theme → Preferences**. Changes apply ins
 | Conversation | Conversation view on/off, order (oldest or newest first), layout (list or cards), open unread messages automatically, mark as read when expanding, group earlier read messages from N messages, show the address next to the name, relative or full dates, HTML mail in dark mode (light card, darkened or unchanged) |
 | Message header | Style (large subject or compact), sender picture (none, small, large), action buttons (icons and text, icons, text), field names, all headers. These four are Thunderbird's own settings. |
 | Reading | Dark-mode reading (darken mail or original colours), rounded sheet around the message in dark mode, dark-mode switch in the header, theme font for HTML mail, hide quoted text, message text size, line spacing, maximum reading width (centred), proportional font for plain text |
+| Helpers | Unsubscribe button on newsletters, copy verification codes, block tracking pixels in the conversation. Styles keep these as you set them. |
 | Backup | Export the settings to a JSON file and import them on another computer |
 
 The page has a search box and section shortcuts, and live previews of the folder pane, the message list and the conversation. **Reset to defaults** goes back to the original look (with **Undo**).

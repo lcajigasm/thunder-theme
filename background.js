@@ -76,14 +76,8 @@ async function bodyOf(id) {
 }
 
 /** Sustituye las imágenes incrustadas (cid:) por data: URLs. */
-async function inlineImages(id, html) {
+async function inlineImages(id, html, attachments) {
   if (!html || !/cid:/i.test(html)) return html;
-  let attachments = [];
-  try {
-    attachments = await browser.messages.listAttachments(id);
-  } catch {
-    return html;
-  }
   const byCid = new Map();
   for (const a of attachments) {
     const cid = (a.headers?.["content-id"]?.[0] || "").replace(/^<|>$/g, "");
@@ -109,6 +103,47 @@ async function inlineImages(id, html) {
   return html;
 }
 
+const cidOf = (a) => (a.headers?.["content-id"]?.[0] || "").replace(/^<|>$/g, "").toLowerCase();
+
+/** Attachments shown as chips under a message of the thread (not inline images). */
+function fileList(attachments, html) {
+  const used = new Set(
+    [...String(html || "").matchAll(/cid:([^"'\s)>]+)/gi)].map((m) => {
+      try {
+        return decodeURIComponent(m[1]).toLowerCase();
+      } catch {
+        return m[1].toLowerCase();
+      }
+    })
+  );
+  return attachments
+    .filter((a) => !(cidOf(a) && used.has(cidOf(a))))
+    .filter((a) => a.name || a.contentType !== "text/plain")
+    .slice(0, 50)
+    .map((a) => ({ name: a.name || "", size: a.size || 0, contentType: a.contentType || "", partName: a.partName }));
+}
+
+/**
+ * Mailing-list unsubscribe target of a message (List-Unsubscribe header, as
+ * Gmail and Apple Mail use it): a web page if there is one, else an email.
+ */
+async function unsubscribeOf(id) {
+  let headers;
+  try {
+    headers = (await browser.messages.getFull(id)).headers || {};
+  } catch {
+    return null;
+  }
+  const raw = (headers["list-unsubscribe"] || []).join(",");
+  const urls = [...raw.matchAll(/<\s*([^>\s]+)\s*>/g)].map((m) => m[1]);
+  const web = urls.find((u) => /^https:\/\//i.test(u)) || urls.find((u) => /^http:\/\//i.test(u));
+  const mail = urls.find((u) => /^mailto:[^@?]+@/i.test(u));
+  const url = web || mail;
+  if (!url) return null;
+  const list = (headers["list-id"]?.[0] || "").replace(/<[^>]*>/g, "").replace(/^"|"$/g, "").trim();
+  return { url, kind: web ? "web" : "mail", list: list.slice(0, 80) };
+}
+
 function summarize(m) {
   return {
     id: m.id,
@@ -118,6 +153,7 @@ function summarize(m) {
     date: new Date(m.date).getTime(),
     read: m.read,
     flagged: m.flagged,
+    hasAttachments: !!m.hasAttachments,
   };
 }
 
@@ -199,7 +235,14 @@ async function handle(msg, sender) {
     }
     case "tt:body": {
       const body = await bodyOf(msg.id);
-      body.html = await inlineImages(msg.id, body.html);
+      let attachments = [];
+      try {
+        attachments = await browser.messages.listAttachments(msg.id);
+      } catch {
+        // Sin adjuntos.
+      }
+      body.attachments = fileList(attachments, body.html);
+      body.html = await inlineImages(msg.id, body.html, attachments);
       if (msg.markRead) {
         browser.messages.update(msg.id, { read: true }).catch(() => {});
       }
@@ -213,6 +256,21 @@ async function handle(msg, sender) {
       if (msg.action === "open") return browser.messageDisplay.open({ messageId: id, location: "tab" });
       if (msg.action === "flag") return browser.messages.update(id, { flagged: !!msg.value });
       return null;
+    }
+    case "tt:openAttachment":
+      return browser.messages.openAttachment(msg.id, String(msg.partName), sender.tab.id);
+    case "tt:copy":
+      return browser.ThunderTheme.copyText(String(msg.text || ""));
+    case "tt:unsubscribe": {
+      const settings = await getSettings();
+      if (!settings.unsubscribe) return null;
+      let current = null;
+      try {
+        current = await browser.ThunderTheme.getDisplayedMessage(sender.tab.id);
+      } catch {
+        return null;
+      }
+      return current ? unsubscribeOf(current.id) : null;
     }
     case "tt:openLink":
       if (/^mailto:/i.test(msg.url)) return browser.compose.beginNew(mailtoDetails(msg.url));

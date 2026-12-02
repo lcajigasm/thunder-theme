@@ -607,5 +607,74 @@
   },
   "valGravatarLogos": {
     "message": "Gravatar and logos"
+  },
+  "hasAttachments": {
+    "message": "Has attachments"
+  },
+  "expandAll": {
+    "message": "Expand all"
+  },
+  "collapseAll": {
+    "message": "Collapse all"
+  },
+  "trackerBlocked": {
+    "message": "1 tracker blocked"
+  },
+  "trackersBlocked": {
+    "message": "$1 trackers blocked"
+  },
+  "trackersHint": {
+    "message": "Invisible images that tell the sender when and where you open the message. They stay blocked even after Show images."
+  },
+  "attachments": {
+    "message": "Attachments"
+  },
+  "attachment": {
+    "message": "Attachment"
+  },
+  "openAttachment": {
+    "message": "Open $1"
+  },
+  "copyCode": {
+    "message": "Copy code"
+  },
+  "copyCodeHint": {
+    "message": "Copy the one-time code to the clipboard"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "unsubscribe": {
+    "message": "Unsubscribe"
+  },
+  "unsubscribeWeb": {
+    "message": "Opens the sender's unsubscribe page in your browser"
+  },
+  "unsubscribeMail": {
+    "message": "Writes the unsubscribe email for you to send"
+  },
+  "secHelpers": {
+    "message": "Helpers"
+  },
+  "optHelpersLead": {
+    "message": "Small conveniences borrowed from Gmail, Apple Mail, Outlook and Hey."
+  },
+  "optUnsubscribe": {
+    "message": "Unsubscribe button on newsletters"
+  },
+  "optUnsubscribeHint": {
+    "message": "Uses the List-Unsubscribe header. It opens the sender's page in your browser, or writes the email for you to send: nothing happens without you."
+  },
+  "optCopyCodes": {
+    "message": "Copy verification codes"
+  },
+  "optCopyCodesHint": {
+    "message": "Spots one-time codes (“Your code is 482913”) and shows a button to copy them."
+  },
+  "optBlockTrackers": {
+    "message": "Block tracking pixels in the conversation"
+  },
+  "optBlockTrackersHint": {
+    "message": "Invisible images that report when you open a message stay blocked even after Show images, and the conversation says how many there were."
   }
 }

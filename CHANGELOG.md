@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0
+
+**Helpers** (new settings section; ideas from Gmail, Apple Mail, Outlook and Hey)
+- *Unsubscribe* button on newsletters, from the `List-Unsubscribe` header: it opens the sender's page in your browser or writes the unsubscribe email for you to send.
+- *Copy code*: one-time codes in a message get a button that copies them to the clipboard.
+- Tracking pixels stay blocked in the conversation even after *Show images*, and each message says how many were removed.
+
+**Conversation**
+- Attachments of the messages in the thread are shown as chips you can open, and a paperclip marks the messages that have them.
+- *Expand all* / *Collapse all* button above the thread.
+
 ## 0.5.0
 
 **Reading**
