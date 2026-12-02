@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 **Ready-made styles**
 - New *Style* gallery at the top of the settings page: Thunder (the default), Apple Mail style, Outlook style, Gmail style and Compact. Each one sets the theme options and Thunderbird's window layout, and *Undo* restores what you had. A *Customized* badge shows when your settings no longer match a style.

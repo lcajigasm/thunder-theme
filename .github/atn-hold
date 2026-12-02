@@ -1,0 +1,7 @@
+While this file exists, pushing a v* tag does not submit the version to
+addons.thunderbird.net (see the "atn" job in .github/workflows/build.yml).
+
+Reason: 0.3.0 is still awaiting review on ATN. Once it is approved, delete
+this file and submit the pending tag with:
+
+  gh workflow run build.yml --ref v0.4.0 -f submit_to_atn=true

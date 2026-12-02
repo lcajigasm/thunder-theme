@@ -6,6 +6,11 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      submit_to_atn:
+        description: "Submit this tag's ATN package to addons.thunderbird.net (run it on a v* tag)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -80,7 +85,7 @@ jobs:
 
   release:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -116,17 +121,30 @@ jobs:
   # credentials from https://addons.thunderbird.net/developers/addon/api/key/).
   # ATN only accepts API submissions for add-ons that already exist there, so
   # the first version has to be uploaded by hand in the Developer Hub.
+  #
+  # While the file .github/atn-hold exists, pushing a tag does not submit (for
+  # example while an earlier version is still in review). Submit such a tag
+  # later with: gh workflow run build.yml --ref vX.Y.Z -f submit_to_atn=true
   atn:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'push' || inputs.submit_to_atn)
     runs-on: ubuntu-latest
     env:
       ATN_API_KEY: ${{ secrets.ATN_API_KEY }}
       ATN_API_SECRET: ${{ secrets.ATN_API_SECRET }}
     steps:
-      - name: Check credentials
+      - uses: actions/checkout@v4
+
+      - name: Check credentials and hold
         id: creds
-        run: echo "ok=$([ -n "$ATN_API_KEY" ] && [ -n "$ATN_API_SECRET" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+        run: |
+          ok=false
+          if [ -n "$ATN_API_KEY" ] && [ -n "$ATN_API_SECRET" ]; then ok=true; fi
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ -f .github/atn-hold ]; then
+            echo "::notice::.github/atn-hold exists: not submitting to ATN"
+            ok=false
+          fi
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
 
       - uses: actions/download-artifact@v4
         if: steps.creds.outputs.ok == 'true'
