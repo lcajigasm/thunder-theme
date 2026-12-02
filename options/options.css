@@ -410,6 +410,9 @@ section.recommend[hidden] { display: none; }
   gap: 4px;
   overflow-x: auto;
   scrollbar-width: none;
+  /* Fades out at the end when the shortcuts don't fit (scrollable). */
+  mask-image: linear-gradient(to left, transparent, #000 28px);
+  padding-inline-end: 24px;
 }
 
 .chips a {
