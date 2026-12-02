@@ -2,11 +2,11 @@
 
 Thunderbird extension that gives the client a look inspired by **Mimestream** and adds a **Gmail / Apple Mail–style conversation view**. It is compatible with [Thunder Tags](https://github.com/lcajigasm/thunder-tags).
 
-![Conversation view](docs/screenshots/es/1-conversation-light.png)
+![Conversation view](docs/screenshots/en/1-conversation-light.png)
 
 | Dark mode | Customized | Settings |
 | --- | --- | --- |
-| ![](docs/screenshots/es/2-conversation-dark.png) | ![](docs/screenshots/es/3-customized.png) | ![](docs/screenshots/es/4-settings.png) |
+| ![](docs/screenshots/en/2-conversation-dark.png) | ![](docs/screenshots/en/3-customized.png) | ![](docs/screenshots/en/4-settings.png) |
 
 ## What it changes
 
@@ -96,7 +96,7 @@ To publish a version:
 
 ## Screenshots
 
-`node scripts/screenshots.mjs [--lang en|es] [--langpack file.xpi]` regenerates `docs/screenshots/<lang>/*.png` (1280×800). It creates a throw-away Thunderbird profile with sample mail, installs the development build, and lets the extension capture its own window; your profile is never touched. It needs Thunderbird and ImageMagick. A Thunderbird build ships only its own language complete, so for English captures from a localized build pass the matching en-US language pack with `--langpack`.
+`node scripts/screenshots.mjs [--lang en|es] [--langpack file.xpi]` regenerates `docs/screenshots/<lang>/*.png` (1280×800). It creates a throw-away Thunderbird profile with sample mail, installs the development build, and lets the extension capture its own window; your profile is never touched. It needs Thunderbird and ImageMagick. A Thunderbird build ships only its own language complete. Mozilla publishes no en-US language pack, so for English captures from a localized build download the en-US build of the same version and point `THUNDERBIRD` at it (it can run straight from the mounted `.dmg`); `--langpack` works for other languages.
 
 ## How it works
 

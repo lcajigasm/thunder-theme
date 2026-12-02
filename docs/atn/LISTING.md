@@ -18,7 +18,7 @@ one carries `update_url`, which listed add-ons must not use.
 | License | MIT License |
 | Privacy policy | Paste the English section of [`PRIVACY.md`](../../PRIVACY.md) (ATN wants the full text, not a link) |
 | Icon | [`docs/atn/icon-512.png`](icon-512.png) (512×512 PNG) |
-| Screenshots | [`docs/screenshots/<lang>/`](../screenshots/) (1280×800 PNG, regenerate with `node scripts/screenshots.mjs`), captions below |
+| Screenshots | English: [`docs/screenshots/en/`](../screenshots/en/) · Spanish: [`docs/screenshots/es/`](../screenshots/es/) (1280×800 PNG, regenerate with `node scripts/screenshots.mjs --lang en\|es`), captions below. ATN screenshots are not per-language: upload the English set. |
 | Source code | Not required: the package is plain, unminified source. Mention the repository in the reviewer notes. |
 | Requires payment / experimental | No / No |
 
