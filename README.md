@@ -112,6 +112,7 @@ To publish a version:
 2. Push a matching tag (for example `v0.3.0`). The workflow creates a GitHub release with both packages and `updates.json`, using the changelog section as release notes.
 3. ATN: the **first** version must be uploaded by hand on the [Developer Hub](https://addons.thunderbird.net/developers/) (ATN's API only accepts new versions of add-ons that already exist there). Everything to fill in — summary, description, categories, screenshots, icon, privacy policy and notes for the reviewer — is in [`docs/atn/LISTING.md`](docs/atn/LISTING.md).
 4. Later versions are submitted automatically as *listed* when the repository has the `ATN_API_KEY` and `ATN_API_SECRET` secrets ([ATN API credentials](https://addons.thunderbird.net/developers/addon/api/key/)). Without them, upload the `-atn.xpi` from the release by hand.
+5. To hold back ATN (for example while an earlier version is still in review), keep a `.github/atn-hold` file: tag pushes then only make the GitHub release. Delete it when you can submit again, and send a held tag with `gh workflow run build.yml --ref vX.Y.Z -f submit_to_atn=true`.
 
 ## Website
 
@@ -119,7 +120,7 @@ The GitHub Pages site (<https://lcajigasm.github.io/thunder-theme/>) is served f
 
 ## Screenshots
 
-`node scripts/screenshots.mjs [--lang en|es] [--langpack file.xpi]` regenerates `docs/screenshots/<lang>/*.png` (1280×800). It creates a throw-away Thunderbird profile with sample mail, installs the development build, and lets the extension capture its own window; your profile is never touched. It needs Thunderbird and ImageMagick. A Thunderbird build ships only its own language complete. Mozilla publishes no en-US language pack, so for English captures from a localized build download the en-US build of the same version and point `THUNDERBIRD` at it (it can run straight from the mounted `.dmg`); `--langpack` works for other languages.
+`node scripts/screenshots.mjs [--lang en|es] [--langpack file.xpi] [--out dir] [shot ...]` regenerates `docs/screenshots/<lang>/*.png` (1280×800). It creates a throw-away Thunderbird profile with sample mail, installs the development build, and lets the extension capture its own window; your profile is never touched. It needs Thunderbird and ImageMagick. A Thunderbird build ships only its own language complete. Mozilla publishes no en-US language pack, so for English captures from a localized build download the en-US build of the same version and point `THUNDERBIRD` at it (it can run straight from the mounted `.dmg`); `--langpack` works for other languages.
 
 ## How it works
 
