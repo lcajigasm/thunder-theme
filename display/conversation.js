@@ -131,6 +131,27 @@
     return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   }
 
+  const URL_RE = /\b(?:https?:\/\/|mailto:)[^\s<>"']+/g;
+
+  /** Escapes a line of plain text and turns its URLs into links. */
+  function linkify(text) {
+    let out = "";
+    let last = 0;
+    for (const m of text.matchAll(URL_RE)) {
+      let url = m[0];
+      // Trailing punctuation and unbalanced closing brackets are not part of the URL.
+      while (/[.,;:!?)\]]$/.test(url)) {
+        const ch = url.at(-1);
+        if (ch === ")" && (url.match(/\(/g) || []).length >= (url.match(/\)/g) || []).length) break;
+        url = url.slice(0, -1);
+      }
+      out += escapeHtml(text.slice(last, m.index));
+      out += `<a href="${escapeHtml(url)}">${escapeHtml(url)}</a>`;
+      last = m.index + url.length;
+    }
+    return out + escapeHtml(text.slice(last));
+  }
+
   /** Texto plano → HTML con enlaces y citas como <blockquote>. */
   function plainToHtml(text) {
     const lines = text.replace(/\r\n/g, "\n").split("\n");
@@ -148,11 +169,7 @@
         html += "</blockquote>";
         depth--;
       }
-      html +=
-        escapeHtml(content).replace(
-          /\b(https?:\/\/[^\s<>"')\]]+|mailto:[^\s<>"')\]]+)/g,
-          (u) => `<a href="${u}">${u}</a>`
-        ) + "\n";
+      html += linkify(content) + "\n";
     }
     while (depth-- > 0) html += "</blockquote>";
     return `<div class="tt-plain">${html}</div>`;
@@ -216,10 +233,12 @@
     const root = host.attachShadow({ mode: "open" });
     const style = document.createElement("style");
     style.textContent = QUOTE_CSS;
-    const btn = el("button", { class: "dots", title: t("showQuoted", "Mostrar texto citado"), text: "•••" });
+    const btn = el("button", { class: "dots", title: t("showQuoted", "Show quoted text"), "aria-label": t("showQuoted", "Show quoted text"), "aria-expanded": "false", text: "•••" });
     btn.addEventListener("click", () => {
       const shown = onToggle();
-      btn.title = shown ? t("hideQuoted", "Ocultar texto citado") : t("showQuoted", "Mostrar texto citado");
+      btn.title = shown ? t("hideQuoted", "Hide quoted text") : t("showQuoted", "Show quoted text");
+      btn.setAttribute("aria-label", btn.title);
+      btn.setAttribute("aria-expanded", String(shown));
       btn.classList.toggle("open", shown);
     });
     root.append(style, btn);
@@ -239,6 +258,7 @@
       cursor: pointer;
     }
     .dots:hover { background: rgba(120, 120, 128, 0.28); color: var(--tt-fg, #232324); }
+    .dots:focus-visible { outline: 2px solid var(--tt-accent, #187df6); outline-offset: 1px; }
   `;
 
   // ------------------------------------------------------------ Tarjetas
@@ -259,7 +279,10 @@
     :host(.html) .tt-mail img { max-width: 100%; height: auto; }
     .tt-mail table { max-width: 100%; }
     .tt-mail pre { white-space: pre-wrap; }
-    .tt-mail a { color: #187df6; }
+    /* Dark mode "Dark" option: the whole card is inverted, media flipped back. */
+    :host(.invert) :is(img, video, picture, canvas, svg, [style*="background-image"]) {
+      filter: invert(1) hue-rotate(180deg);
+    }
     .tt-mail blockquote[type=cite], .tt-text blockquote {
       margin: 0; padding-inline-start: 10px;
       border-inline-start: 2px solid color-mix(in srgb, currentColor 25%, transparent);
@@ -311,6 +334,10 @@
       user-select: none;
     }
     .msg.collapsed .head:hover { background: var(--hover); }
+    .head:focus-visible, button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
     .avatar {
       grid-row: 1 / span 2;
       width: 32px; height: 32px;
@@ -355,6 +382,10 @@
     .mail.html { background: #fff; color: #232324; }
     :host([data-dark]) .mail.html { border-radius: 8px; padding: 12px 14px; }
     :host([data-html-card="asis"]) .mail.html { background: transparent; color: inherit; padding: 0; }
+    :host([data-dark][data-html-card="dark"]) .mail.html {
+      background: #e1e1e1;
+      filter: invert(1) hue-rotate(180deg);
+    }
     .notice {
       display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
       font-size: 12px; color: var(--fg-2);
@@ -475,6 +506,7 @@
     root.style.setProperty("--tt-body-size", `${s.bodySize || 14}px`);
     if (s.readingWidth > 0) root.style.setProperty("--tt-reading-width", `${s.readingWidth}px`);
     else root.style.removeProperty("--tt-reading-width");
+    root.classList.toggle("thunder-theme-centered", s.readingWidth > 0);
   }
 
   class Conversation {
@@ -599,7 +631,7 @@
     headParts(m, { collapsed, current }) {
       const from = parseAddress(m.author);
       const avatar = el("div", { class: "avatar", text: initials(m.author) });
-      avatar.style.background = avatarColor(m.author);
+      avatar.style.background = SETTINGS.avatarColors === "mono" ? "color-mix(in srgb, var(--fg) 45%, transparent)" : avatarColor(m.author);
       const fromLine = el(
         "div",
         { class: "from" },
@@ -609,13 +641,16 @@
       );
       const flag = el("button", {
         class: `icon${m.flagged ? " flagged" : ""}`,
-        title: t("star", "Destacar"),
+        title: t("star", "Star"),
+        "aria-label": t("star", "Star"),
+        "aria-pressed": String(!!m.flagged),
       });
       flag.append(icon("star"));
       flag.addEventListener("click", (e) => {
         e.stopPropagation();
         m.flagged = !m.flagged;
         flag.classList.toggle("flagged", m.flagged);
+        flag.setAttribute("aria-pressed", String(m.flagged));
         send({ cmd: "tt:action", action: "flag", id: m.id, value: m.flagged });
       });
       const actions = el("div", { class: "actions" }, flag);
@@ -625,7 +660,7 @@
         ["forward", t("forward", "Reenviar")],
         ...(current ? [] : [["open", t("openMessage", "Abrir en pestaña")]]),
       ]) {
-        const b = el("button", { class: "icon", title: label });
+        const b = el("button", { class: "icon", title: label, "aria-label": label });
         b.append(icon(action));
         b.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -651,8 +686,12 @@
 
     card(m, expanded) {
       const wrap = el("div", { class: `msg${expanded ? "" : " collapsed"}` });
-      const head = el("div", { class: "head" });
-      const render = () => head.replaceChildren(...this.headParts(m, { collapsed: wrap.classList.contains("collapsed"), current: false }));
+      const head = el("div", { class: "head", role: "button", tabindex: "0" });
+      const render = () => {
+        const collapsed = wrap.classList.contains("collapsed");
+        head.setAttribute("aria-expanded", String(!collapsed));
+        head.replaceChildren(...this.headParts(m, { collapsed, current: false }));
+      };
       render();
       this.renderers.set(m.id, render);
       const body = el("div", { class: "body", hidden: !expanded });
@@ -663,20 +702,31 @@
         render();
         if (!body.dataset.loaded) {
           body.dataset.loaded = "1";
-          await this.fillBody(m, body);
-          if (!m.read) {
+          const marksRead = this.settings.markReadOnExpand !== false;
+          await this.fillBody(m, body, marksRead);
+          if (!m.read && marksRead) {
             m.read = true;
             render();
           }
         }
       };
-      head.addEventListener("click", (e) => {
-        if (e.target.closest("button")) return;
+      const toggle = () => {
         if (wrap.classList.contains("collapsed")) open();
         else {
           wrap.classList.add("collapsed");
           body.hidden = true;
           render();
+        }
+      };
+      head.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        toggle();
+      });
+      head.addEventListener("keydown", (e) => {
+        if (e.target !== head) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggle();
         }
       });
       head.addEventListener("dblclick", (e) => {
@@ -690,11 +740,11 @@
       return wrap;
     }
 
-    async fillBody(m, container) {
+    async fillBody(m, container, marksRead = true) {
       container.replaceChildren(el("div", { class: "loading", text: t("loading", "Cargando…") }));
       let body;
       try {
-        body = await send({ cmd: "tt:body", id: m.id, markRead: !m.read });
+        body = await send({ cmd: "tt:body", id: m.id, markRead: !m.read && marksRead });
       } catch (e) {
         console.error("Thunder Theme:", e);
         container.replaceChildren(el("div", { class: "loading", text: t("loadError", "No se pudo cargar el mensaje") }));
@@ -703,7 +753,8 @@
       const isHtml = body.html != null;
       const draw = (allowRemote) => {
         // Cada cuerpo en su propio shadow root: su CSS no sale de ahí.
-        const host = el("div", { class: `mail ${isHtml ? "html" : "plain"}${SETTINGS.htmlCard === "asis" ? " asis" : ""}` });
+        const invert = isHtml && SETTINGS.htmlCard === "dark" && pageColors().dark;
+        const host = el("div", { class: `mail ${isHtml ? "html" : "plain"}${SETTINGS.htmlCard === "asis" ? " asis" : ""}${invert ? " invert" : ""}` });
         const root = host.attachShadow({ mode: "open" });
         const base = document.createElement("style");
         base.textContent = MAIL_CSS;
@@ -725,10 +776,14 @@
             const b = document.createElement("button");
             b.className = "tt-dots";
             b.textContent = "•••";
-            b.title = t("showQuoted", "Mostrar texto citado");
+            b.title = t("showQuoted", "Show quoted text");
+            b.setAttribute("aria-label", b.title);
+            b.setAttribute("aria-expanded", "false");
             b.addEventListener("click", () => {
               const shown = onToggle();
-              b.title = shown ? t("hideQuoted", "Ocultar texto citado") : t("showQuoted", "Mostrar texto citado");
+              b.title = shown ? t("hideQuoted", "Hide quoted text") : t("showQuoted", "Show quoted text");
+              b.setAttribute("aria-label", b.title);
+              b.setAttribute("aria-expanded", String(shown));
             });
             return b;
           });

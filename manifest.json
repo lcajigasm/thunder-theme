@@ -2,8 +2,10 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "description": "__MSG_extDescription__",
-  "version": "0.2.1",
-  "default_locale": "es",
+  "version": "0.3.0",
+  "author": "Luis Cajigas",
+  "homepage_url": "https://github.com/lcajigasm/thunder-theme",
+  "default_locale": "en",
   "browser_specific_settings": {
     "gecko": {
       "id": "thunder-theme@thunder-theme.local",
@@ -12,11 +14,13 @@
     }
   },
   "icons": {
-    "48": "icons/icon.svg",
-    "96": "icons/icon.svg"
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "64": "icons/icon-64.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
   },
   "permissions": [
-    "accountsRead",
     "messagesRead",
     "messagesModify",
     "messagesUpdate",
@@ -24,13 +28,19 @@
     "storage"
   ],
   "background": {
-    "scripts": ["background.js"],
+    "scripts": [
+      "background.js"
+    ],
     "type": "module"
   },
   "message_display_scripts": [
     {
-      "js": ["display/conversation.js"],
-      "css": ["display/message.css"],
+      "js": [
+        "display/conversation.js"
+      ],
+      "css": [
+        "display/message.css"
+      ],
       "run_at": "document_start"
     }
   ],
@@ -38,10 +48,18 @@
     "ThunderTheme": {
       "schema": "experiments/theme/schema.json",
       "parent": {
-        "scopes": ["addon_parent"],
-        "paths": [["ThunderTheme"]],
+        "scopes": [
+          "addon_parent"
+        ],
+        "paths": [
+          [
+            "ThunderTheme"
+          ]
+        ],
         "script": "experiments/theme/implementation.js",
-        "events": ["startup"]
+        "events": [
+          "startup"
+        ]
       }
     }
   },

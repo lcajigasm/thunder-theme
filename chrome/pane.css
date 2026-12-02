@@ -164,8 +164,15 @@
     background-image: none;
   }
 
-  /* Focused selection: accent fill with white text, as in NSTableView. */
-  &:is(:focus, :focus-within) .card-layout.selected > td > .card-container {
+  /* Focused selection: accent fill with white text, as in NSTableView.
+     Thunderbird decides "focused" on the table body, so the same element is
+     tested here; otherwise an unfocused (grey) row could get white text. */
+  & [is="tree-view-table-body"]:is(:focus, :focus-within) .card-layout.selected.current:hover:not(:active) {
+    /* Thunderbird swaps to the light "current" colour on hover. */
+    --tree-card-background: var(--tree-card-background-selected-current);
+  }
+
+  & [is="tree-view-table-body"]:is(:focus, :focus-within) .card-layout.selected > td > .card-container {
     color: var(--mt-accent-text);
     --read-status-fill: var(--mt-accent-text);
     --read-status-stroke: var(--mt-accent-text);
@@ -227,7 +234,7 @@
     }
   }
 
-  & .card-layout:is(:focus, :focus-within, .selected) .card-container .date {
+  & [is="tree-view-table-body"]:is(:focus, :focus-within) .card-layout.selected .card-container .date {
     color: inherit;
   }
 
@@ -368,7 +375,7 @@
   --listbox-selected-color: var(--mt-fg);
 }
 
-:root[thunder-theme][tt-selection="tinted"] #threadTree[rows="thread-card"]:is(:focus, :focus-within) .card-layout.selected > td > .card-container {
+:root[thunder-theme][tt-selection="tinted"] #threadTree[rows="thread-card"] [is="tree-view-table-body"]:is(:focus, :focus-within) .card-layout.selected > td > .card-container {
   color: var(--mt-fg);
   --read-status-fill: var(--mt-accent);
   --read-status-stroke: var(--mt-accent);
@@ -436,4 +443,20 @@
   --folder-color-outbox: var(--mt-fg-2);
   --folder-color-newsletter: var(--mt-fg-2);
   --folder-color-folder-filter: var(--mt-fg-2);
+}
+
+/* Avatar colours: one neutral grey instead of a colour per sender. */
+:root[thunder-theme][tt-avatar-colors="mono"] .mt-avatar {
+  --mt-avatar-color: color-mix(in srgb, var(--mt-fg-2) 85%, var(--mt-bg)) !important;
+}
+
+/* Unread counts as accent badges instead of plain numbers. */
+:root[thunder-theme][tt-folder-counts="badge"] #folderTree .unread > .container .folder-count-badge.unread-count {
+  background: var(--mt-accent) !important;
+  color: var(--mt-accent-text) !important;
+  border-radius: 999px !important;
+  padding-inline: 6px !important;
+  font-size: 0.85em;
+  font-weight: 600 !important;
+  line-height: 1.5;
 }

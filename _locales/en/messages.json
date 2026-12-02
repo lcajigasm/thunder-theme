@@ -3,7 +3,7 @@
     "message": "Thunder Theme"
   },
   "extDescription": {
-    "message": "Mimestream-inspired look and conversation view for Thunderbird."
+    "message": "A clean, modern look for Thunderbird: avatars, a refined message list and a Gmail-style conversation view."
   },
   "yesterday": {
     "message": "Yesterday"
@@ -54,7 +54,7 @@
     "message": "Thunder Theme"
   },
   "optConversation": {
-    "message": "Conversation view: opening a thread shows all of its messages"
+    "message": "Conversation view"
   },
   "optExpandUnread": {
     "message": "Automatically expand unread messages in the thread"
@@ -63,10 +63,10 @@
     "message": "Hide quoted text behind a “•••” button"
   },
   "optPlainText": {
-    "message": "Show plain-text mail in the system font (SF Pro) instead of monospace"
+    "message": "Show plain-text mail in the system font instead of monospace"
   },
   "optTip": {
-    "message": "Tips: use the cards view with 3 rows and threaded sorting (View → Sort by → Threaded). In Settings → General → Message list, choose “Name only” to show senders like Mimestream."
+    "message": "Tip: if the list text looks small, use View → Font Size (Ctrl/⌘ +); card heights adjust to it."
   },
   "optLead": {
     "message": "Customize Thunderbird's look and the conversation view. Changes apply instantly."
@@ -96,13 +96,13 @@
     "message": "Selection, unread dots, buttons and links"
   },
   "optSystemAccent": {
-    "message": "Use the macOS accent color"
+    "message": "Use the system accent color"
   },
   "optFont": {
     "message": "Font"
   },
   "optFontHint": {
-    "message": "Empty = system font (SF Pro)"
+    "message": "Empty = system font"
   },
   "optFontPlaceholder": {
     "message": "e.g. Inter, Helvetica Neue"
@@ -204,7 +204,7 @@
     "message": "HTML mail in dark mode"
   },
   "optHtmlCardHint": {
-    "message": "In the conversation"
+    "message": "For messages of the conversation"
   },
   "valCard": {
     "message": "Light card"
@@ -214,5 +214,116 @@
   },
   "optSaved": {
     "message": "Saved"
+  },
+  "optSystemAccentHint": {
+    "message": "Follows macOS, Windows or your desktop theme"
+  },
+  "optCustomColor": {
+    "message": "Custom color"
+  },
+  "optSidebarStyle": {
+    "message": "Sidebar"
+  },
+  "valGrey": {
+    "message": "Grey"
+  },
+  "valTintedSidebar": {
+    "message": "Tinted with accent"
+  },
+  "optAvatarColors": {
+    "message": "Avatar colors"
+  },
+  "optAvatarColorsHint": {
+    "message": "In the list and in conversations"
+  },
+  "valPerSender": {
+    "message": "One per sender"
+  },
+  "secFolders": {
+    "message": "Folder pane"
+  },
+  "optFolderCounts": {
+    "message": "Unread counts"
+  },
+  "valPlain": {
+    "message": "Plain numbers"
+  },
+  "valBadge": {
+    "message": "Badges"
+  },
+  "optConversationHint": {
+    "message": "Selecting a thread opens its latest message with the rest of the conversation around it"
+  },
+  "optMarkRead": {
+    "message": "Mark messages as read when expanding them"
+  },
+  "valDarkened": {
+    "message": "Darkened"
+  },
+  "secRecommended": {
+    "message": "Recommended Thunderbird settings"
+  },
+  "optRecommendedLead": {
+    "message": "Thunder Theme looks its best with these Thunderbird settings, which are not active yet:"
+  },
+  "recCards": {
+    "message": "Cards view for the message list"
+  },
+  "recRows": {
+    "message": "Three rows per card"
+  },
+  "recNameOnly": {
+    "message": "Show senders by name only"
+  },
+  "recThreaded": {
+    "message": "Group new folders by conversation (threaded)"
+  },
+  "optApply": {
+    "message": "Apply"
+  },
+  "optApplied": {
+    "message": "Thunderbird settings applied"
+  },
+  "optHelp": {
+    "message": "Help"
+  },
+  "secPreviewConversation": {
+    "message": "Conversation"
+  },
+  "pvSubject1": {
+    "message": "Redesign proposal"
+  },
+  "pvSubject2": {
+    "message": "Re: Thursday's agenda"
+  },
+  "pvSubject3": {
+    "message": "Release notes draft"
+  },
+  "pvSnippet1": {
+    "message": "Here is the proposal for the new design. Shall we review it on Thursday?"
+  },
+  "pvBody2": {
+    "message": "Sounds great — Thursday at 10 works for me. I've left a few comments in the document."
+  },
+  "pvDateRel1": {
+    "message": "Yesterday, 18:04"
+  },
+  "pvDateAbs1": {
+    "message": "1 Dec 2026, 18:04"
+  },
+  "pvDateRel2": {
+    "message": "09:15"
+  },
+  "pvDateAbs2": {
+    "message": "2 Dec 2026, 09:15"
+  },
+  "pvChip1": {
+    "message": "Design"
+  },
+  "pvChip2": {
+    "message": "Urgent"
+  },
+  "pvChip3": {
+    "message": "Team"
   }
 }

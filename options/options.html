@@ -8,64 +8,98 @@
 </head>
 <body>
   <header class="top">
-    <div>
-      <h1 data-i18n="optTitle"></h1>
-      <p class="lead" data-i18n="optLead"></p>
+    <div class="brand">
+      <img src="../icons/icon.svg" alt="" width="40" height="40">
+      <div>
+        <h1><span data-i18n="optTitle"></span> <small class="version" id="version"></small></h1>
+        <p class="lead" data-i18n="optLead"></p>
+      </div>
     </div>
-    <button type="button" id="reset" class="ghost" data-i18n="optReset"></button>
+    <div class="top-actions">
+      <a class="ghost" href="https://github.com/lcajigasm/thunder-theme" target="_blank" rel="noopener" data-i18n="optHelp"></a>
+      <button type="button" id="reset" class="ghost" data-i18n="optReset"></button>
+    </div>
   </header>
 
   <main class="layout">
     <div class="settings">
-      <section>
-        <h2 data-i18n="secAppearance"></h2>
+      <section class="recommend" id="recommend" hidden>
+        <div class="recommend-text">
+          <h2 data-i18n="secRecommended"></h2>
+          <p data-i18n="optRecommendedLead"></p>
+          <ul id="recommend-list">
+            <li data-pref="mail.threadpane.listview" data-i18n="recCards"></li>
+            <li data-pref="mail.threadpane.cardsview.rowcount" data-i18n="recRows"></li>
+            <li data-pref="mail.addressDisplayFormat" data-i18n="recNameOnly"></li>
+            <li data-pref="mailnews.default_view_flags" data-i18n="recThreaded"></li>
+          </ul>
+        </div>
+        <button type="button" id="apply-recommended" class="primary" data-i18n="optApply"></button>
+      </section>
+
+      <section aria-labelledby="h-appearance">
+        <h2 id="h-appearance" data-i18n="secAppearance"></h2>
         <div class="row">
-          <div class="label"><span data-i18n="optAccent"></span><small data-i18n="optAccentHint"></small></div>
-          <div class="control swatches" id="swatches">
-            <input type="color" data-key="accent" aria-label="accent">
+          <div class="label"><span id="l-accent" data-i18n="optAccent"></span><small data-i18n="optAccentHint"></small></div>
+          <div class="control swatches" id="swatches" role="group" aria-labelledby="l-accent">
+            <input type="color" data-key="accent" data-i18n-aria="optCustomColor">
           </div>
         </div>
         <label class="row">
-          <div class="label"><span data-i18n="optSystemAccent"></span></div>
+          <div class="label"><span data-i18n="optSystemAccent"></span><small data-i18n="optSystemAccentHint"></small></div>
           <input type="checkbox" class="switch" data-key="systemAccent">
         </label>
         <div class="row">
+          <div class="label"><span id="l-sidebar" data-i18n="optSidebarStyle"></span></div>
+          <div class="segmented" data-key="sidebarStyle" role="group" aria-labelledby="l-sidebar">
+            <button type="button" value="grey" data-i18n="valGrey"></button>
+            <button type="button" value="tinted" data-i18n="valTintedSidebar"></button>
+          </div>
+        </div>
+        <label class="row">
           <div class="label"><span data-i18n="optFont"></span><small data-i18n="optFontHint"></small></div>
           <input type="text" data-key="font" data-i18n-placeholder="optFontPlaceholder" spellcheck="false">
-        </div>
+        </label>
       </section>
 
-      <section>
-        <h2 data-i18n="secList"></h2>
+      <section aria-labelledby="h-list">
+        <h2 id="h-list" data-i18n="secList"></h2>
         <label class="row">
           <div class="label"><span data-i18n="optAvatars"></span></div>
           <input type="checkbox" class="switch" data-key="avatars">
         </label>
-        <div class="row">
-          <div class="label"><span data-i18n="optAvatarShape"></span></div>
-          <div class="segmented" data-key="avatarShape">
+        <div class="row" data-depends="avatars">
+          <div class="label"><span id="l-avatar-shape" data-i18n="optAvatarShape"></span></div>
+          <div class="segmented" data-key="avatarShape" role="group" aria-labelledby="l-avatar-shape">
             <button type="button" value="circle" data-i18n="valCircle"></button>
             <button type="button" value="rounded" data-i18n="valRounded"></button>
           </div>
         </div>
         <div class="row">
-          <div class="label"><span data-i18n="optSelection"></span></div>
-          <div class="segmented" data-key="selection">
+          <div class="label"><span id="l-avatar-colors" data-i18n="optAvatarColors"></span><small data-i18n="optAvatarColorsHint"></small></div>
+          <div class="segmented" data-key="avatarColors" role="group" aria-labelledby="l-avatar-colors">
+            <button type="button" value="color" data-i18n="valPerSender"></button>
+            <button type="button" value="mono" data-i18n="valMono"></button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="label"><span id="l-selection" data-i18n="optSelection"></span></div>
+          <div class="segmented" data-key="selection" role="group" aria-labelledby="l-selection">
             <button type="button" value="filled" data-i18n="valFilled"></button>
             <button type="button" value="tinted" data-i18n="valTinted"></button>
           </div>
         </div>
         <div class="row">
-          <div class="label"><span data-i18n="optUnread"></span></div>
-          <div class="segmented" data-key="unread">
+          <div class="label"><span id="l-unread" data-i18n="optUnread"></span></div>
+          <div class="segmented" data-key="unread" role="group" aria-labelledby="l-unread">
             <button type="button" value="dotBold" data-i18n="valDotBold"></button>
             <button type="button" value="dot" data-i18n="valDot"></button>
             <button type="button" value="bold" data-i18n="valBold"></button>
           </div>
         </div>
         <div class="row">
-          <div class="label"><span data-i18n="optChipShape"></span><small data-i18n="optChipHint"></small></div>
-          <div class="segmented" data-key="chipShape">
+          <div class="label"><span id="l-chips" data-i18n="optChipShape"></span><small data-i18n="optChipHint"></small></div>
+          <div class="segmented" data-key="chipShape" role="group" aria-labelledby="l-chips">
             <button type="button" value="rect" data-i18n="valRect"></button>
             <button type="button" value="pill" data-i18n="valPill"></button>
           </div>
@@ -78,74 +112,90 @@
           <div class="label"><span data-i18n="optHoverActions"></span></div>
           <input type="checkbox" class="switch" data-key="hoverActions">
         </label>
+      </section>
+
+      <section aria-labelledby="h-folders">
+        <h2 id="h-folders" data-i18n="secFolders"></h2>
         <div class="row">
-          <div class="label"><span data-i18n="optSidebarIcons"></span></div>
-          <div class="segmented" data-key="sidebarIcons">
+          <div class="label"><span id="l-icons" data-i18n="optSidebarIcons"></span></div>
+          <div class="segmented" data-key="sidebarIcons" role="group" aria-labelledby="l-icons">
             <button type="button" value="color" data-i18n="valColor"></button>
             <button type="button" value="accent" data-i18n="valAccent"></button>
             <button type="button" value="mono" data-i18n="valMono"></button>
           </div>
         </div>
-      </section>
-
-      <section>
-        <h2 data-i18n="secConversation"></h2>
-        <label class="row">
-          <div class="label"><span data-i18n="optConversation"></span></div>
-          <input type="checkbox" class="switch" data-key="conversation">
-        </label>
-        <label class="row">
-          <div class="label"><span data-i18n="optExpandUnread"></span></div>
-          <input type="checkbox" class="switch" data-key="expandUnread">
-        </label>
-        <label class="row">
-          <div class="label"><span data-i18n="optFoldQuotes"></span></div>
-          <input type="checkbox" class="switch" data-key="foldQuotes">
-        </label>
         <div class="row">
-          <div class="label"><span data-i18n="optGroupAfter"></span><small data-i18n="optGroupAfterHint"></small></div>
-          <div class="range"><input type="range" min="2" max="20" step="1" data-key="groupAfter"><output data-for="groupAfter"></output></div>
-        </div>
-        <label class="row">
-          <div class="label"><span data-i18n="optShowEmail"></span></div>
-          <input type="checkbox" class="switch" data-key="showEmail">
-        </label>
-        <div class="row">
-          <div class="label"><span data-i18n="optDateStyle"></span></div>
-          <div class="segmented" data-key="dateStyle">
-            <button type="button" value="relative" data-i18n="valRelative"></button>
-            <button type="button" value="absolute" data-i18n="valAbsolute"></button>
+          <div class="label"><span id="l-counts" data-i18n="optFolderCounts"></span></div>
+          <div class="segmented" data-key="folderCounts" role="group" aria-labelledby="l-counts">
+            <button type="button" value="plain" data-i18n="valPlain"></button>
+            <button type="button" value="badge" data-i18n="valBadge"></button>
           </div>
         </div>
       </section>
 
-      <section>
-        <h2 data-i18n="secReading"></h2>
-        <div class="row">
-          <div class="label"><span data-i18n="optBodySize"></span></div>
-          <div class="range"><input type="range" min="11" max="20" step="1" data-key="bodySize"><output data-for="bodySize"></output></div>
-        </div>
-        <div class="row">
-          <div class="label"><span data-i18n="optReadingWidth"></span><small data-i18n="optReadingWidthHint"></small></div>
-          <div class="range"><input type="range" min="0" max="1400" step="20" data-key="readingWidth"><output data-for="readingWidth"></output></div>
-        </div>
+      <section aria-labelledby="h-conversation">
+        <h2 id="h-conversation" data-i18n="secConversation"></h2>
         <label class="row">
-          <div class="label"><span data-i18n="optPlainText"></span></div>
-          <input type="checkbox" class="switch" data-key="plainTextProportional">
+          <div class="label"><span data-i18n="optConversation"></span><small data-i18n="optConversationHint"></small></div>
+          <input type="checkbox" class="switch" data-key="conversation">
         </label>
-        <div class="row">
-          <div class="label"><span data-i18n="optHtmlCard"></span><small data-i18n="optHtmlCardHint"></small></div>
-          <div class="segmented" data-key="htmlCard">
+        <label class="row" data-depends="conversation">
+          <div class="label"><span data-i18n="optExpandUnread"></span></div>
+          <input type="checkbox" class="switch" data-key="expandUnread">
+        </label>
+        <label class="row" data-depends="conversation">
+          <div class="label"><span data-i18n="optMarkRead"></span></div>
+          <input type="checkbox" class="switch" data-key="markReadOnExpand">
+        </label>
+        <div class="row" data-depends="conversation">
+          <div class="label"><span id="l-group" data-i18n="optGroupAfter"></span><small data-i18n="optGroupAfterHint"></small></div>
+          <div class="range"><input type="range" min="2" max="20" step="1" data-key="groupAfter" aria-labelledby="l-group"><output data-for="groupAfter"></output></div>
+        </div>
+        <label class="row" data-depends="conversation">
+          <div class="label"><span data-i18n="optShowEmail"></span></div>
+          <input type="checkbox" class="switch" data-key="showEmail">
+        </label>
+        <div class="row" data-depends="conversation">
+          <div class="label"><span id="l-dates" data-i18n="optDateStyle"></span></div>
+          <div class="segmented" data-key="dateStyle" role="group" aria-labelledby="l-dates">
+            <button type="button" value="relative" data-i18n="valRelative"></button>
+            <button type="button" value="absolute" data-i18n="valAbsolute"></button>
+          </div>
+        </div>
+        <div class="row" data-depends="conversation">
+          <div class="label"><span id="l-html" data-i18n="optHtmlCard"></span><small data-i18n="optHtmlCardHint"></small></div>
+          <div class="segmented" data-key="htmlCard" role="group" aria-labelledby="l-html">
             <button type="button" value="card" data-i18n="valCard"></button>
+            <button type="button" value="dark" data-i18n="valDarkened"></button>
             <button type="button" value="asis" data-i18n="valAsIs"></button>
           </div>
         </div>
       </section>
 
+      <section aria-labelledby="h-reading">
+        <h2 id="h-reading" data-i18n="secReading"></h2>
+        <label class="row">
+          <div class="label"><span data-i18n="optFoldQuotes"></span></div>
+          <input type="checkbox" class="switch" data-key="foldQuotes">
+        </label>
+        <div class="row">
+          <div class="label"><span id="l-size" data-i18n="optBodySize"></span></div>
+          <div class="range"><input type="range" min="11" max="22" step="1" data-key="bodySize" aria-labelledby="l-size"><output data-for="bodySize"></output></div>
+        </div>
+        <div class="row">
+          <div class="label"><span id="l-width" data-i18n="optReadingWidth"></span><small data-i18n="optReadingWidthHint"></small></div>
+          <div class="range"><input type="range" min="0" max="1400" step="20" data-key="readingWidth" aria-labelledby="l-width"><output data-for="readingWidth"></output></div>
+        </div>
+        <label class="row">
+          <div class="label"><span data-i18n="optPlainText"></span></div>
+          <input type="checkbox" class="switch" data-key="plainTextProportional">
+        </label>
+      </section>
+
       <p class="tip" data-i18n="optTip"></p>
     </div>
 
-    <aside class="preview-wrap">
+    <aside class="preview-wrap" aria-hidden="true">
       <h2 data-i18n="secPreview"></h2>
       <div class="preview" id="preview">
         <div class="pv-row selected">
@@ -153,8 +203,8 @@
           <span class="pv-avatar" style="--c:#34a77d">AG</span>
           <div class="pv-text">
             <div class="pv-line"><b class="pv-sender">Ana García</b><span class="pv-date">10:42</span></div>
-            <div class="pv-subject">Propuesta de rediseño</div>
-            <div class="pv-chips"><span class="pv-chip" style="--chip:#2da2bb">🛟 Helpdesk</span><span class="pv-chip" style="--chip:#fb4c2f">⚠️ Pendiente</span></div>
+            <div class="pv-subject" data-i18n="pvSubject1"></div>
+            <div class="pv-chips"><span class="pv-chip" style="--chip:#2da2bb" data-i18n="pvChip1">Design</span><span class="pv-chip" style="--chip:#fb4c2f" data-i18n="pvChip2">Urgent</span></div>
           </div>
         </div>
         <div class="pv-row unread">
@@ -162,21 +212,40 @@
           <span class="pv-avatar" style="--c:#5e81f4">MR</span>
           <div class="pv-text">
             <div class="pv-line"><b class="pv-sender">Marta Ruiz</b><span class="pv-date">9:15</span></div>
-            <div class="pv-subject">Re: Agenda del jueves</div>
-            <div class="pv-chips"><span class="pv-chip" style="--chip:#16a765">👥 Gestión</span></div>
+            <div class="pv-subject" data-i18n="pvSubject2"></div>
+            <div class="pv-chips"><span class="pv-chip" style="--chip:#16a765" data-i18n="pvChip3">Team</span></div>
           </div>
         </div>
         <div class="pv-row">
           <span class="pv-dot"></span>
           <span class="pv-avatar" style="--c:#e0773c">HM</span>
           <div class="pv-text">
-            <div class="pv-line"><b class="pv-sender">Hugo Meana</b><span class="pv-date">Ayer</span></div>
-            <div class="pv-subject">Webhooks de Zendesk</div>
+            <div class="pv-line"><b class="pv-sender">Hugo Meana</b><span class="pv-date" data-i18n="yesterday"></span></div>
+            <div class="pv-subject" data-i18n="pvSubject3"></div>
             <div class="pv-chips"></div>
           </div>
         </div>
       </div>
-      <p class="saved" id="saved" data-i18n="optSaved" hidden></p>
+
+      <h2 data-i18n="secPreviewConversation"></h2>
+      <div class="preview conv" id="preview-conv">
+        <div class="cv-msg">
+          <span class="pv-avatar" style="--c:#34a77d">AG</span>
+          <div class="cv-text">
+            <div class="pv-line"><span><b>Ana García</b> <span class="cv-email">ana@example.com</span></span><span class="pv-date" data-rel="pvDateRel1" data-abs="pvDateAbs1"></span></div>
+            <div class="cv-snippet" data-i18n="pvSnippet1"></div>
+          </div>
+        </div>
+        <div class="cv-msg open">
+          <span class="pv-avatar" style="--c:#5e81f4">MR</span>
+          <div class="cv-text">
+            <div class="pv-line"><span><span class="cv-unread"></span><b>Marta Ruiz</b> <span class="cv-email">marta@example.com</span></span><span class="pv-date" data-rel="pvDateRel2" data-abs="pvDateAbs2"></span></div>
+            <div class="cv-body" data-i18n="pvBody2"></div>
+            <span class="cv-dots">•••</span>
+          </div>
+        </div>
+      </div>
+      <p class="saved" id="saved" role="status" aria-live="polite"></p>
     </aside>
   </main>
   <script type="module" src="options.js"></script>

@@ -3,7 +3,7 @@
     "message": "Thunder Theme"
   },
   "extDescription": {
-    "message": "Aspecto inspirado en Mimestream y vista de conversación para Thunderbird."
+    "message": "Un aspecto limpio y moderno para Thunderbird: avatares, una lista de mensajes renovada y vista de conversación al estilo Gmail."
   },
   "yesterday": {
     "message": "Ayer"
@@ -54,7 +54,7 @@
     "message": "Thunder Theme"
   },
   "optConversation": {
-    "message": "Vista de conversación: al abrir un hilo, mostrar todos sus mensajes"
+    "message": "Vista de conversación"
   },
   "optExpandUnread": {
     "message": "Desplegar automáticamente los mensajes no leídos del hilo"
@@ -63,10 +63,10 @@
     "message": "Ocultar el texto citado tras un botón «•••»"
   },
   "optPlainText": {
-    "message": "Mostrar el texto plano con la fuente del sistema (SF Pro) en vez de monoespaciada"
+    "message": "Mostrar el correo de texto plano con la fuente del sistema en vez de monoespaciada"
   },
   "optTip": {
-    "message": "Consejos: usa la vista de tarjetas con 3 filas y los hilos agrupados (Vista → Ordenar por → Agrupados por hilo). En Ajustes → General → Lista de mensajes, elige «Solo nombre» para ver el remitente como en Mimestream."
+    "message": "Consejo: si el texto de la lista se ve pequeño, usa Ver → Tamaño de letra (Ctrl/⌘ +); la altura de las tarjetas se ajusta."
   },
   "optLead": {
     "message": "Personaliza el aspecto de Thunderbird y la vista de conversación. Los cambios se aplican al momento."
@@ -96,13 +96,13 @@
     "message": "Selección, puntos de no leído, botones y enlaces"
   },
   "optSystemAccent": {
-    "message": "Usar el color de acento de macOS"
+    "message": "Usar el color de acento del sistema"
   },
   "optFont": {
     "message": "Tipo de letra"
   },
   "optFontHint": {
-    "message": "Vacío = fuente del sistema (SF Pro)"
+    "message": "Vacío = fuente del sistema"
   },
   "optFontPlaceholder": {
     "message": "Ej.: Inter, Helvetica Neue"
@@ -204,7 +204,7 @@
     "message": "Correos HTML en modo oscuro"
   },
   "optHtmlCardHint": {
-    "message": "En la conversación"
+    "message": "Para los mensajes de la conversación"
   },
   "valCard": {
     "message": "Tarjeta clara"
@@ -214,5 +214,116 @@
   },
   "optSaved": {
     "message": "Guardado"
+  },
+  "optSystemAccentHint": {
+    "message": "Sigue el de macOS, Windows o tu escritorio"
+  },
+  "optCustomColor": {
+    "message": "Color personalizado"
+  },
+  "optSidebarStyle": {
+    "message": "Barra lateral"
+  },
+  "valGrey": {
+    "message": "Gris"
+  },
+  "valTintedSidebar": {
+    "message": "Teñida con el acento"
+  },
+  "optAvatarColors": {
+    "message": "Color de los avatares"
+  },
+  "optAvatarColorsHint": {
+    "message": "En la lista y en las conversaciones"
+  },
+  "valPerSender": {
+    "message": "Uno por remitente"
+  },
+  "secFolders": {
+    "message": "Panel de carpetas"
+  },
+  "optFolderCounts": {
+    "message": "Contadores de no leídos"
+  },
+  "valPlain": {
+    "message": "Números"
+  },
+  "valBadge": {
+    "message": "Insignias"
+  },
+  "optConversationHint": {
+    "message": "Al seleccionar un hilo se abre su último mensaje con el resto de la conversación alrededor"
+  },
+  "optMarkRead": {
+    "message": "Marcar como leídos los mensajes al desplegarlos"
+  },
+  "valDarkened": {
+    "message": "Oscurecido"
+  },
+  "secRecommended": {
+    "message": "Ajustes de Thunderbird recomendados"
+  },
+  "optRecommendedLead": {
+    "message": "Thunder Theme luce mejor con estos ajustes de Thunderbird, que aún no están activos:"
+  },
+  "recCards": {
+    "message": "Vista de tarjetas en la lista de mensajes"
+  },
+  "recRows": {
+    "message": "Tres filas por tarjeta"
+  },
+  "recNameOnly": {
+    "message": "Mostrar solo el nombre de los remitentes"
+  },
+  "recThreaded": {
+    "message": "Agrupar las carpetas nuevas por conversación (hilos)"
+  },
+  "optApply": {
+    "message": "Aplicar"
+  },
+  "optApplied": {
+    "message": "Ajustes de Thunderbird aplicados"
+  },
+  "optHelp": {
+    "message": "Ayuda"
+  },
+  "secPreviewConversation": {
+    "message": "Conversación"
+  },
+  "pvSubject1": {
+    "message": "Propuesta de rediseño"
+  },
+  "pvSubject2": {
+    "message": "Re: Agenda del jueves"
+  },
+  "pvSubject3": {
+    "message": "Borrador de las notas de versión"
+  },
+  "pvSnippet1": {
+    "message": "Te paso la propuesta del nuevo diseño. ¿La revisamos el jueves?"
+  },
+  "pvBody2": {
+    "message": "Me parece genial, el jueves a las 10 me va bien. He dejado algunos comentarios en el documento."
+  },
+  "pvDateRel1": {
+    "message": "Ayer, 18:04"
+  },
+  "pvDateAbs1": {
+    "message": "1 dic 2026, 18:04"
+  },
+  "pvDateRel2": {
+    "message": "09:15"
+  },
+  "pvDateAbs2": {
+    "message": "2 dic 2026, 09:15"
+  },
+  "pvChip1": {
+    "message": "Diseño"
+  },
+  "pvChip2": {
+    "message": "Urgente"
+  },
+  "pvChip3": {
+    "message": "Equipo"
   }
 }
