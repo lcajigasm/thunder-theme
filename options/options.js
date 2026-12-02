@@ -11,6 +11,9 @@ const msg = (key, fallback = "") => {
 
 for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = msg(el.dataset.i18n, el.textContent);
 for (const el of document.querySelectorAll("[data-i18n-placeholder]")) el.placeholder = msg(el.dataset.i18nPlaceholder);
+for (const el of document.querySelectorAll("[data-i18n-aria]")) el.setAttribute("aria-label", msg(el.dataset.i18nAria));
+document.documentElement.lang = browser.i18n.getUILanguage?.() || "en";
+document.getElementById("version").textContent = browser.runtime.getManifest().version;
 
 let current = { ...DEFAULTS };
 let saveTimer = 0;
@@ -25,16 +28,20 @@ async function load() {
   render();
 }
 
+function flash(text) {
+  const saved = document.getElementById("saved");
+  saved.textContent = text;
+  clearTimeout(saved._t);
+  saved._t = setTimeout(() => (saved.textContent = ""), 1600);
+}
+
 function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     current = normalize(current);
     try {
       await browser.storage.local.set({ settings: current });
-      const saved = document.getElementById("saved");
-      saved.hidden = false;
-      clearTimeout(saved._t);
-      saved._t = setTimeout(() => (saved.hidden = true), 1500);
+      flash(msg("optSaved", "Saved"));
     } catch (e) {
       console.error(e);
     }
@@ -49,7 +56,7 @@ function set(key, value) {
 
 function formatOutput(key, value) {
   if (key === "bodySize") return `${value} px`;
-  if (key === "readingWidth") return Number(value) ? `${value} px` : msg("valFull", "Completo");
+  if (key === "readingWidth") return Number(value) ? `${value} px` : msg("valFull", "Full");
   return String(value);
 }
 
@@ -75,16 +82,31 @@ function render() {
   }
   document.getElementById("swatches").classList.toggle("disabled", current.systemAccent);
 
+  // Options that only matter when another one is on.
+  for (const row of document.querySelectorAll("[data-depends]")) {
+    const off = !current[row.dataset.depends];
+    row.classList.toggle("disabled", off);
+    for (const control of row.querySelectorAll("input, button")) control.disabled = off;
+  }
+
   // Live preview
-  const pv = document.getElementById("preview");
-  pv.style.setProperty("--pv-accent", accent);
-  pv.style.setProperty("--pv-font", fontStack(current));
-  pv.dataset.avatars = current.avatars ? "on" : "off";
-  pv.dataset.avatarShape = current.avatarShape;
-  pv.dataset.selection = current.selection;
-  pv.dataset.unread = current.unread;
-  pv.dataset.separators = current.separators ? "on" : "off";
-  pv.dataset.chipShape = current.chipShape;
+  for (const pv of document.querySelectorAll(".preview")) {
+    pv.style.setProperty("--pv-accent", accent);
+    pv.style.setProperty("--pv-font", fontStack(current));
+    pv.dataset.avatars = current.avatars ? "on" : "off";
+    pv.dataset.avatarShape = current.avatarShape;
+    pv.dataset.avatarColors = current.avatarColors;
+    pv.dataset.selection = current.selection;
+    pv.dataset.unread = current.unread;
+    pv.dataset.separators = current.separators ? "on" : "off";
+    pv.dataset.chipShape = current.chipShape;
+    pv.dataset.showEmail = current.showEmail ? "on" : "off";
+    pv.dataset.foldQuotes = current.foldQuotes ? "on" : "off";
+  }
+  for (const date of document.querySelectorAll("#preview-conv .pv-date")) {
+    date.textContent = msg(current.dateStyle === "absolute" ? date.dataset.abs : date.dataset.rel);
+  }
+  document.getElementById("preview-conv").style.setProperty("--pv-body-size", `${current.bodySize}px`);
 }
 
 // Accent swatches
@@ -96,6 +118,7 @@ for (const color of SWATCHES) {
   b.dataset.color = color;
   b.style.setProperty("--c", color);
   b.title = color;
+  b.setAttribute("aria-label", color);
   b.addEventListener("click", () => {
     current.systemAccent = false;
     set("accent", color);
@@ -118,7 +141,7 @@ for (const input of document.querySelectorAll("input[data-key]")) {
 for (const seg of document.querySelectorAll(".segmented[data-key]")) {
   seg.addEventListener("click", (e) => {
     const btn = e.target.closest("button");
-    if (btn) set(seg.dataset.key, btn.value);
+    if (btn && !btn.disabled) set(seg.dataset.key, btn.value);
   });
 }
 
@@ -127,5 +150,23 @@ document.getElementById("reset").addEventListener("click", () => {
   render();
   save();
 });
+
+// Recommended Thunderbird settings (cards view, 3 rows, name only, threaded).
+const recommend = document.getElementById("recommend");
+function showRecommended(state) {
+  if (!Array.isArray(state)) return;
+  const missing = state.filter((p) => !p.ok).map((p) => p.name);
+  for (const li of document.querySelectorAll("#recommend-list li")) li.hidden = !missing.includes(li.dataset.pref);
+  recommend.hidden = missing.length === 0;
+}
+document.getElementById("apply-recommended").addEventListener("click", async () => {
+  try {
+    showRecommended(await browser.ThunderTheme.applyRecommendedSettings());
+    flash(msg("optApplied", "Applied"));
+  } catch (e) {
+    console.error(e);
+  }
+});
+browser.ThunderTheme?.getRecommendedSettings?.().then(showRecommended, (e) => console.error(e));
 
 load();

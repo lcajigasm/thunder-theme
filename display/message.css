@@ -8,6 +8,11 @@ html.thunder-theme body {
   box-sizing: border-box;
 }
 
+/* With a maximum reading width the column is centred. */
+html.thunder-theme.thunder-theme-centered body {
+  margin-inline: auto;
+}
+
 /* Plain text in SF Pro instead of monospace, at reading size. */
 html.thunder-theme-proportional :is(.moz-text-plain, .moz-text-flowed),
 html.thunder-theme-proportional :is(.moz-text-plain, .moz-text-flowed) pre,
@@ -15,6 +20,12 @@ html.thunder-theme-proportional pre.moz-quote-pre {
   font-family: var(--tt-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif) !important;
   font-size: var(--tt-body-size, 14px) !important;
   line-height: 1.5 !important;
+}
+
+/* Only <pre> wraps its own line breaks: format=flowed mail is a <div> that
+   already uses <br>, and pre-wrap there would double every blank line. */
+html.thunder-theme-proportional :is(.moz-text-plain, .moz-text-flowed) pre,
+html.thunder-theme-proportional pre.moz-quote-pre {
   white-space: pre-wrap !important;
 }
 
@@ -27,13 +38,13 @@ html.thunder-theme :is(.moz-text-plain, .moz-text-flowed) blockquote[type="cite"
 html.thunder-theme .moz-text-html blockquote[type="cite"] {
   margin-inline: 0 !important;
   padding-inline-start: 10px !important;
-  border-inline-start: 2px solid #d2d2d7 !important;
-  color: #6e6e73 !important;
+  border-inline-start: 2px solid color-mix(in srgb, currentColor 22%, transparent) !important;
+  color: color-mix(in srgb, currentColor 68%, transparent) !important;
 }
 
 html.thunder-theme .moz-txt-sig,
 html.thunder-theme .moz-signature {
-  color: #8e8e93 !important;
+  color: color-mix(in srgb, currentColor 58%, transparent) !important;
 }
 
 /* Native message body aligned with the conversation text column (after the

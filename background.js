@@ -118,10 +118,6 @@ function summarize(m) {
     date: new Date(m.date).getTime(),
     read: m.read,
     flagged: m.flagged,
-    subject: m.subject,
-    headersOnly: m.headersOnly,
-    folder: m.folder?.name || "",
-    folderType: m.folder?.specialUse?.[0] || m.folder?.type || "",
   };
 }
 
@@ -167,6 +163,29 @@ async function conversationFor(tab) {
   return { enabled: true, settings, currentId: current.id, messages };
 }
 
+/** mailto: link → compose details (to, cc, bcc, subject, body). */
+function mailtoDetails(url) {
+  const [path, query = ""] = url.slice(7).split("?");
+  const decode = (v) => {
+    try {
+      return decodeURIComponent(v.replace(/\+/g, " "));
+    } catch {
+      return v;
+    }
+  };
+  const details = { to: decode(path) };
+  for (const pair of query.split("&")) {
+    const [rawKey, rawValue = ""] = pair.split("=");
+    const key = rawKey.toLowerCase();
+    if (["cc", "bcc", "subject", "body"].includes(key)) details[key] = decode(rawValue);
+  }
+  if (details.body) {
+    const html = details.body.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    details.body = html.replace(/\r?\n/g, "<br>");
+  }
+  return details;
+}
+
 async function handle(msg, sender) {
   switch (msg?.cmd) {
     case "tt:conversation":
@@ -194,18 +213,9 @@ async function handle(msg, sender) {
       return null;
     }
     case "tt:openLink":
-      if (/^(https?|mailto):/i.test(msg.url)) {
-        if (/^mailto:/i.test(msg.url)) {
-          const to = decodeURIComponent(msg.url.slice(7).split("?")[0]);
-          return browser.compose.beginNew({ to });
-        }
-        return browser.windows.openDefaultBrowser(msg.url);
-      }
+      if (/^mailto:/i.test(msg.url)) return browser.compose.beginNew(mailtoDetails(msg.url));
+      if (/^https?:/i.test(msg.url)) return browser.windows.openDefaultBrowser(msg.url);
       return null;
-    case "tt:settings":
-      return getSettings();
-    case "tt:openOptions":
-      return browser.runtime.openOptionsPage();
     default:
       return undefined;
   }
@@ -216,8 +226,15 @@ browser.runtime.onMessage.addListener((msg, sender) => {
   return handle(msg, sender);
 });
 
+browser.runtime.onInstalled.addListener(({ reason, temporary }) => {
+  // First install: open the settings page, which explains the recommended
+  // Thunderbird layout and lets the user apply it with one click.
+  if (reason === "install" && !temporary) browser.runtime.openOptionsPage();
+});
+
 async function start() {
-  // Automated tests only (pref extensions.thunder-theme.selftest).
+  // @dev-start: automated tests and screenshots only (pref
+  // extensions.thunder-theme.selftest). Removed from the ATN package.
   try {
     const test = await browser.ThunderTheme.getTestConfig();
     if (test?.settings) await browser.storage.local.set({ settings: test.settings });
@@ -225,6 +242,7 @@ async function start() {
   } catch (e) {
     console.error("Thunder Theme: test", e);
   }
+  // @dev-end
   await pushSettings();
 }
 

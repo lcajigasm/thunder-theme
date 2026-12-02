@@ -2,6 +2,12 @@
 
 Thunderbird extension that gives the client a look inspired by **Mimestream** and adds a **Gmail / Apple Mail–style conversation view**. It is compatible with [Thunder Tags](https://github.com/lcajigasm/thunder-tags).
 
+![Conversation view](docs/screenshots/es/1-conversation-light.png)
+
+| Dark mode | Customized | Settings |
+| --- | --- | --- |
+| ![](docs/screenshots/es/2-conversation-dark.png) | ![](docs/screenshots/es/3-customized.png) | ![](docs/screenshots/es/4-settings.png) |
+
 ## What it changes
 
 **Message list (cards view)**
@@ -30,19 +36,23 @@ Thunderbird extension that gives the client a look inspired by **Mimestream** an
 - Messages in the thread are shown without remote content until you press **Show images**. Scripts, forms and frames are always removed.
 - Plain-text mail is shown in the system font, not monospace.
 
-Light and dark mode follow the system automatically.
+Light and dark mode follow Thunderbird automatically, and high contrast mode hands everything back to the system colours. It works on macOS, Windows and Linux (the system font and accent colour are used on each).
 
 ## Installation
 
-1. `bash scripts/build.sh` produces `dist/thunder-theme.xpi`.
-2. In Thunderbird, go to **Tools → Add-ons and Themes → ⚙ → Install Add-on From File…**
-3. It asks for full access because it includes a privileged component, the same as Thunder Tags.
+- **From addons.thunderbird.net** (once published): search for *Thunder Theme* in **Tools → Add-ons and Themes**.
+- **From GitHub**: download `thunder-theme.xpi` from the [latest release](https://github.com/lcajigasm/thunder-theme/releases/latest), then **Tools → Add-ons and Themes → ⚙ → Install Add-on From File…**. This copy updates itself from GitHub releases.
+- **From source**: `node scripts/build.mjs` writes the packages to `dist/`.
 
-### Recommended settings for the full Mimestream look
-- **View → Message List Layout → Cards**, with **3 rows**. This is under **Display options** in the header of the message list.
-- **View → Sort by → Threaded**, with threads collapsed.
-- If the list text looks small, raise Thunderbird's font size: **View → Font size** (⌘+). Card heights adjust to it.
-- **Settings → General → Message list → Name only**, so the sender appears as "Ana García" and not "Ana García \<ana@…>".
+Thunderbird asks for full access because the extension includes an Experiment API (a privileged component): Thunderbird's theme API can only change colours.
+
+### Recommended Thunderbird settings
+The settings page shows a **Recommended Thunderbird settings** card with an **Apply** button while any of these is missing (it opens by itself after the first install):
+- **Cards** view for the message list, with **3 rows**.
+- Senders shown by **name only** ("Ana García", not "Ana García \<ana@…>").
+- **Threaded** sorting for new folders. For folders you already use: **View → Sort by → Threaded**, with threads collapsed.
+
+If the list text looks small, raise Thunderbird's font size: **View → Font size** (Ctrl/⌘ +). Card heights adjust to it.
 
 ## Settings
 
@@ -50,28 +60,43 @@ Open **Add-ons and Themes → Thunder Theme → Preferences**. Changes apply ins
 
 | Section | Options |
 | --- | --- |
-| Appearance | Accent colour (palette or any colour), use the macOS accent colour, custom font |
-| Message list | Avatars on/off and shape (circle or rounded), selection (filled or tinted), unread indicator (dot and bold, dot only, bold only), label shape (rectangle or pill), separator lines, star and menu only on hover, folder icons (colour, accent or grey) |
-| Conversation | Conversation view on/off, open unread messages automatically, hide quoted text, group earlier read messages from N messages, show the address next to the name, relative or full dates |
-| Reading | Message text size, maximum reading width, proportional font for plain text, HTML mail in dark mode (light card or unchanged) |
+| Appearance | Accent colour (palette or any colour), use the system accent colour, sidebar (grey or tinted with the accent), custom font |
+| Message list | Avatars on/off, shape (circle or rounded) and colours (one per sender or grey), selection (filled or tinted), unread indicator (dot and bold, dot only, bold only), label shape (rectangle or pill), separator lines, star and menu only on hover |
+| Folder pane | Folder icons (colour, accent or grey), unread counts (plain numbers or badges) |
+| Conversation | Conversation view on/off, open unread messages automatically, mark as read when expanding, group earlier read messages from N messages, show the address next to the name, relative or full dates, HTML mail in dark mode (light card, darkened or unchanged) |
+| Reading | Hide quoted text, message text size, maximum reading width (centred), proportional font for plain text |
 
 **Reset to defaults** goes back to the original look.
 
-## Automatic updates
+## Packages and updates
 
-Like Thunder Tags, the manifest has an `update_url` pointing to `releases/latest/download/updates.json`. Each release publishes that file with the `.xpi` link and its SHA-256 hash. Thunderbird checks for updates about once a day and installs them when **Allow automatic updates** is on. To update right away, use **⚙ → Check for Updates**.
+`node scripts/build.mjs` builds two packages from the same sources:
 
-Thunderbird downloads updates without signing in, so this only works while the repository's releases are public.
+| Package | For | Updates |
+| --- | --- | --- |
+| `dist/thunder-theme-<version>.xpi` (+ `thunder-theme.xpi`, `updates.json`) | GitHub releases | The manifest's `update_url` points to `releases/latest/download/updates.json`, which each release publishes with the `.xpi` link and its SHA-256 hash. Thunderbird checks about once a day. |
+| `dist/thunder-theme-<version>-atn.xpi` | addons.thunderbird.net | Same code without `update_url`: ATN delivers the updates. |
 
-Versions before 0.2.0 don't know where to look for updates, so they need one last manual install.
+Both leave out the development-only code between `// @dev-start` and `// @dev-end` (automated tests and screenshots). `node scripts/build.mjs --dev` builds `dist/thunder-theme-dev.xpi` with it.
+
+GitHub updates download without signing in, so they only work while the repository's releases are public. Versions before 0.2.0 need one last manual install.
 
 ## CI and releases
 
 The GitHub Actions workflow (`.github/workflows/build.yml`) runs on every push and pull request:
-- static checks (`scripts/check.sh`);
-- packaging of the `.xpi` and `updates.json`, uploaded as the `thunder-theme-xpi` artifact.
+- static checks (`scripts/check.sh`): syntax, JSON, locales, settings, and that the release packages contain no development code or `update_url` (ATN);
+- packaging, uploaded as the `thunder-theme-xpi` (GitHub) and `thunder-theme-atn` artifacts;
+- **addons-linter 6.15 with `--privileged`** on the ATN package: the same linter and flags addons.thunderbird.net runs on upload. Its warnings about Thunderbird-only APIs and permissions are expected; errors fail the build.
 
-To publish a version, bump `version` in `manifest.json` and push a matching tag (for example `v0.1.0`). The workflow creates a GitHub release with `thunder-theme.xpi` and `updates.json` attached.
+To publish a version:
+1. Bump `version` in `manifest.json` and add a section to `CHANGELOG.md`.
+2. Push a matching tag (for example `v0.3.0`). The workflow creates a GitHub release with both packages and `updates.json`, using the changelog section as release notes.
+3. ATN: the **first** version must be uploaded by hand on the [Developer Hub](https://addons.thunderbird.net/developers/) (ATN's API only accepts new versions of add-ons that already exist there). Everything to fill in — summary, description, categories, screenshots, icon, privacy policy and notes for the reviewer — is in [`docs/atn/LISTING.md`](docs/atn/LISTING.md).
+4. Later versions are submitted automatically as *listed* when the repository has the `ATN_API_KEY` and `ATN_API_SECRET` secrets ([ATN API credentials](https://addons.thunderbird.net/developers/addon/api/key/)). Without them, upload the `-atn.xpi` from the release by hand.
+
+## Screenshots
+
+`node scripts/screenshots.mjs [--lang en|es] [--langpack file.xpi]` regenerates `docs/screenshots/<lang>/*.png` (1280×800). It creates a throw-away Thunderbird profile with sample mail, installs the development build, and lets the extension capture its own window; your profile is never touched. It needs Thunderbird and ImageMagick. A Thunderbird build ships only its own language complete, so for English captures from a localized build pass the matching en-US language pack with `--langpack`.
 
 ## How it works
 
@@ -90,11 +115,15 @@ The styles and the patch depend on Thunderbird's internal markup. It was tested 
 
 ## Debugging
 
-The `extensions.thunder-theme.debug = true` preference writes traces to stdout, prefixed with `THUNDER-THEME:`. With `extensions.thunder-theme.selftest = true`, the automated test opens a single message and then the first row of the list (a thread), as a click would. It records the window frame by frame to measure flicker: PNG frames go to the folder in `extensions.thunder-theme.selftest.dir`, and per-frame metrics go to stdout. `extensions.thunder-theme.selftest.settings` (JSON) applies settings, and `extensions.thunder-theme.selftest.options` opens the settings page.
+The `extensions.thunder-theme.debug = true` preference writes traces to stdout, prefixed with `THUNDER-THEME:`. The following only exist in the development build (`--dev`). With `extensions.thunder-theme.selftest = true`, the automated test opens a single message and then the first row of the list (a thread), as a click would. It records the window frame by frame to measure flicker: PNG frames go to the folder in `extensions.thunder-theme.selftest.dir`, and per-frame metrics go to stdout. `extensions.thunder-theme.selftest.settings` (JSON) applies settings, and `extensions.thunder-theme.selftest.options` opens the settings page.
 
 ## Known limitations
 
 - When labels don't fit on the card, only the ones that fit are shown; hovering shows them all.
 - Thunderbird doesn't store message previews, so the message list has no preview line. The third row of the card holds the thread count and the labels.
-- Mimestream's "dark mode reformatting" of HTML mail is not implemented. In dark mode, HTML messages in the thread are shown on a white card.
+- Mimestream's "dark mode reformatting" of HTML mail is approximated: in dark mode, HTML messages in the thread are shown on a light card, darkened by inverting their colours (images keep theirs), or unchanged, as chosen in the settings. The selected message itself uses Thunderbird's own dark reader.
 - The message you have selected uses Thunderbird's own rendering, so it keeps its remote-content protection, attachments and other features. The other messages in the thread are rendered by the extension.
+
+## License
+
+[MIT](LICENSE). Privacy policy: [PRIVACY.md](PRIVACY.md) — the extension collects nothing.

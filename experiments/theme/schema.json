@@ -3,30 +3,37 @@
     "namespace": "ThunderTheme",
     "functions": [
       {
-        "name": "setStyles",
-        "type": "function",
-        "async": true,
-        "description": "Sets the CSS injected into each kind of internal document (window, pane, message, multi).",
-        "parameters": [{ "name": "styles", "type": "object", "additionalProperties": { "type": "string" } }]
-      },
-      {
         "name": "setOptions",
         "type": "function",
         "async": true,
-        "parameters": [{ "name": "options", "type": "object", "additionalProperties": { "type": "any" } }]
+        "parameters": [
+          {
+            "name": "options",
+            "type": "object",
+            "additionalProperties": {
+              "type": "any"
+            }
+          }
+        ],
+        "description": "Applies the theme settings (CSS variables and attributes) to Thunderbird's internal documents."
       },
       {
         "name": "getThread",
         "type": "function",
         "async": true,
         "description": "Returns every message of the conversation containing the given message, oldest first.",
-        "parameters": [{ "name": "messageId", "type": "integer" }]
+        "parameters": [
+          {
+            "name": "messageId",
+            "type": "integer"
+          }
+        ]
       },
       {
         "name": "getTestConfig",
         "type": "function",
         "async": true,
-        "description": "Automated tests only: settings and actions from preferences.",
+        "description": "Development only (removed from the ATN package): settings and actions from test preferences.",
         "parameters": []
       },
       {
@@ -34,16 +41,42 @@
         "type": "function",
         "async": true,
         "description": "Returns the message actually shown in the tab's message pane, or null.",
-        "parameters": [{ "name": "tabId", "type": "integer" }]
+        "parameters": [
+          {
+            "name": "tabId",
+            "type": "integer"
+          }
+        ]
+      },
+      {
+        "name": "getRecommendedSettings",
+        "type": "function",
+        "async": true,
+        "description": "Returns whether each Thunderbird preference the theme recommends (cards view, 3 rows, name only, threaded) is set.",
+        "parameters": []
+      },
+      {
+        "name": "applyRecommendedSettings",
+        "type": "function",
+        "async": true,
+        "description": "Sets the recommended Thunderbird preferences (fixed list). Only called when the user presses Apply.",
+        "parameters": []
       },
       {
         "name": "setConversationMode",
         "type": "function",
         "async": true,
         "parameters": [
-          { "name": "tabId", "type": "integer" },
-          { "name": "on", "type": "boolean" }
-        ]
+          {
+            "name": "tabId",
+            "type": "integer"
+          },
+          {
+            "name": "on",
+            "type": "boolean"
+          }
+        ],
+        "description": "Marks the tab's native message header as showing a conversation, so it is compacted."
       }
     ]
   }

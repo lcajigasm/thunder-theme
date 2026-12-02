@@ -26,7 +26,6 @@ const STYLE_ID = "thunder-theme-style";
 const ROOT_ATTR = "thunder-theme";
 const CONV_ATTR = "thunder-theme-conversation";
 
-/** Tipo de documento → selector de URL. */
 /** Hojas de cada tipo de documento, dentro del paquete. */
 const STYLE_FILES = {
   window: ["chrome/tokens.css", "chrome/window.css"],
@@ -126,7 +125,9 @@ function applyToDocument(doc) {
     patchPane(doc.defaultView);
     if (options.avatars) watchList(doc.defaultView);
     else unwatchList(doc.defaultView);
+    // @dev-start
     selfTest(doc.defaultView);
+    // @dev-end
   }
 }
 
@@ -344,6 +345,7 @@ function decorateRow(row) {
   avatar.style.setProperty("--mt-avatar-color", colorOf(key));
 }
 
+// @dev-start
 /**
  * Automated test (pref extensions.thunder-theme.selftest): opens a single
  * message, then selects the first row (a thread) as a click would, recording
@@ -352,6 +354,7 @@ function decorateRow(row) {
  */
 function selfTest(win) {
   if (!Services.prefs.getBoolPref("extensions.thunder-theme.selftest", false) || win.__ttSelfTest) return;
+  if (Services.prefs.getStringPref("extensions.thunder-theme.selftest.shot", "")) return;
   win.__ttSelfTest = true;
   const dir = Services.prefs.getStringPref("extensions.thunder-theme.selftest.dir", "");
   const select = (i) => {
@@ -413,6 +416,62 @@ async function record(win, dir, action) {
   }
   trace("selftest record done", n);
 }
+
+/**
+ * Screenshot mode (pref extensions.thunder-theme.selftest.shot = PNG path):
+ * resizes the main window, optionally selects a row of the message list
+ * (selftest.select), waits, saves a snapshot of the whole window and quits.
+ * Used by scripts/screenshots.mjs to produce the add-on listing images.
+ */
+function screenshotMode(extension) {
+  const prefs = Services.prefs;
+  if (!prefs.getBoolPref("extensions.thunder-theme.selftest", false)) return;
+  const path = prefs.getStringPref("extensions.thunder-theme.selftest.shot", "");
+  if (!path) return;
+  const [width, height] = prefs.getStringPref("extensions.thunder-theme.selftest.size", "1280x800").split("x").map(Number);
+  const row = prefs.getIntPref("extensions.thunder-theme.selftest.select", -1);
+  const delay = prefs.getIntPref("extensions.thunder-theme.selftest.delay", 4000);
+  const quit = () => Services.startup.quit(Ci.nsIAppStartup.eForceQuit);
+  setTimeout(async () => {
+    try {
+      const top = Services.wm.getMostRecentWindow("mail:3pane");
+      top.focus();
+      top.resizeTo(width, height);
+      await new Promise((r) => setTimeout(r, 300));
+      top.resizeBy(width - top.innerWidth, height - top.innerHeight);
+      const tabmail = top.document.getElementById("tabmail");
+      const about3Pane = tabmail?.tabInfo[0]?.chromeBrowser?.contentWindow;
+      const folder = prefs.getStringPref("extensions.thunder-theme.selftest.folder", "");
+      if (folder && about3Pane?.displayFolder) {
+        about3Pane.displayFolder(folder);
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+      if (prefs.getBoolPref("extensions.thunder-theme.selftest.options", false)) {
+        const url = extension.baseURI.resolve("options/options.html");
+        const open = tabmail.tabInfo.find((t) => t.browser?.currentURI?.spec === url);
+        if (open) tabmail.switchToTab(open);
+        else tabmail.openTab("contentTab", { url });
+      } else if (row >= 0 && about3Pane?.threadTree) {
+        about3Pane.threadTree.selectedIndex = row;
+        (about3Pane.threadTree.table?.body || about3Pane.threadTree).focus();
+      }
+      await new Promise((r) => setTimeout(r, delay));
+      const scale = top.devicePixelRatio || 1;
+      const bmp = await top.browsingContext.currentWindowGlobal.drawSnapshot(null, scale, "rgb(255,255,255)");
+      const canvas = top.document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
+      canvas.width = bmp.width;
+      canvas.height = bmp.height;
+      canvas.getContext("2d").drawImage(bmp, 0, 0);
+      const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+      await IOUtils.write(path, new Uint8Array(await blob.arrayBuffer()));
+      trace("screenshot", path, bmp.width, bmp.height);
+    } catch (e) {
+      dump(`THUNDER-THEME: screenshot error ${e}\n${e.stack}\n`);
+    }
+    quit();
+  }, 6000);
+}
+// @dev-end
 
 function watchList(win) {
   const doc = win.document;
@@ -557,6 +616,30 @@ async function threadFor(hdr) {
   return [...byId.values()].sort((a, b) => a.date - b.date);
 }
 
+// ------------------------------------------------- Recommended settings
+
+/**
+ * Thunderbird preferences the theme is designed around. Only these, and only
+ * when the user presses "Apply" on the settings page.
+ */
+const RECOMMENDED_PREFS = {
+  // Message list layout: cards.
+  "mail.threadpane.listview": 0,
+  // Three rows per card (sender, subject, thread count and labels).
+  "mail.threadpane.cardsview.rowcount": 3,
+  // Addresses shown as the name only ("Ana García", not "Ana García <ana@…>").
+  "mail.addressDisplayFormat": 2,
+  // New folders open threaded.
+  "mailnews.default_view_flags": 1,
+};
+
+function recommendedState() {
+  return Object.entries(RECOMMENDED_PREFS).map(([name, value]) => ({
+    name,
+    ok: Services.prefs.getIntPref(name, -1) === value,
+  }));
+}
+
 // ------------------------------------------------- Pestañas
 
 function aboutMessageFor(context, tabId) {
@@ -591,6 +674,9 @@ var ThunderTheme = class extends ExtensionCommon.ExtensionAPI {
     applyAll();
     setTimeout(applyAll, 1000);
     setTimeout(applyAll, 4000);
+    // @dev-start
+    screenshotMode(this.extension);
+    // @dev-end
   }
 
   onShutdown(isAppShutdown) {
@@ -610,14 +696,6 @@ var ThunderTheme = class extends ExtensionCommon.ExtensionAPI {
     const messages = context.extension.messageManager;
     return {
       ThunderTheme: {
-        async setStyles(value) {
-          styles = value || {};
-          startObserving();
-          applyAll();
-          // Por si algún documento interno aún se estaba creando.
-          setTimeout(applyAll, 1000);
-          setTimeout(applyAll, 4000);
-        },
         async setOptions(value) {
           options = { ...options, ...(value || {}) };
           appliedVars = new Set([...appliedVars, ...Object.keys(options.vars || {})]);
@@ -634,6 +712,14 @@ var ThunderTheme = class extends ExtensionCommon.ExtensionAPI {
           if (knownConversations.size > 5000) knownConversations.clear();
           return hdrs.map((h) => messages.convert(h)).filter(Boolean);
         },
+        async getRecommendedSettings() {
+          return recommendedState();
+        },
+        async applyRecommendedSettings() {
+          for (const [name, value] of Object.entries(RECOMMENDED_PREFS)) Services.prefs.setIntPref(name, value);
+          return recommendedState();
+        },
+        // @dev-start
         async getTestConfig() {
           if (!Services.prefs.getBoolPref("extensions.thunder-theme.selftest", false)) return null;
           const raw = Services.prefs.getStringPref("extensions.thunder-theme.selftest.settings", "");
@@ -642,6 +728,7 @@ var ThunderTheme = class extends ExtensionCommon.ExtensionAPI {
             openOptions: Services.prefs.getBoolPref("extensions.thunder-theme.selftest.options", false),
           };
         },
+        // @dev-end
         async getDisplayedMessage(tabId) {
           const doc = aboutMessageFor(context, tabId);
           const hdr = doc?.defaultView?.gMessage;
