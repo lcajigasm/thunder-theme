@@ -29,6 +29,9 @@ for (const key of Object.keys(DEFAULTS)) {
   if (!html.includes(`data-key="${key}"`)) { console.error(`::error::setting ${key} has no control in options.html`); process.exit(1); }
 }
 '
+# Website (docs/) generated from scripts/site.mjs and up to date.
+node scripts/site.mjs --check
+
 # Release packages: development code stripped, still valid.
 node scripts/build.mjs > /dev/null
 tmp=$(mktemp -d)
