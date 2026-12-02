@@ -3,7 +3,7 @@
     "message": "Thunder Theme"
   },
   "extDescription": {
-    "message": "Un aspecto limpio y moderno para Thunderbird: avatares, una lista de mensajes renovada y vista de conversación al estilo Gmail."
+    "message": "Un aspecto limpio y moderno para Thunderbird con vista de conversación al estilo Gmail, avatares y estilos listos al estilo Apple Mail, Outlook y Gmail. Muy configurable."
   },
   "yesterday": {
     "message": "Ayer"
@@ -325,5 +325,209 @@
   },
   "pvChip3": {
     "message": "Equipo"
+  },
+  "secLooks": {
+    "message": "Estilo"
+  },
+  "optLooksLead": {
+    "message": "Parte de un estilo ya hecho y ajusta después lo que quieras. Los estilos también cambian la distribución de la ventana."
+  },
+  "lookThunder": {
+    "message": "Thunder"
+  },
+  "lookThunderDesc": {
+    "message": "Limpio y moderno, inspirado en Mimestream"
+  },
+  "lookApple": {
+    "message": "Estilo Apple Mail"
+  },
+  "lookAppleDesc": {
+    "message": "Acento del sistema, iniciales en gris, lo más reciente arriba"
+  },
+  "lookOutlook": {
+    "message": "Estilo Outlook"
+  },
+  "lookOutlookDesc": {
+    "message": "Barras de acento en no leídos y selección, banderas rojas"
+  },
+  "lookGmail": {
+    "message": "Estilo Gmail"
+  },
+  "lookGmailDesc": {
+    "message": "No leídos en negrita, carpeta seleccionada rellena, esquinas redondas"
+  },
+  "lookCompact": {
+    "message": "Compacto"
+  },
+  "lookCompactDesc": {
+    "message": "Tarjetas de dos líneas, sin avatares, espaciado denso"
+  },
+  "lookCustom": {
+    "message": "Personalizado"
+  },
+  "lookApplied": {
+    "message": "Estilo aplicado"
+  },
+  "optUndo": {
+    "message": "Deshacer"
+  },
+  "optSearch": {
+    "message": "Buscar ajustes"
+  },
+  "optNoResults": {
+    "message": "Ningún ajuste coincide con la búsqueda."
+  },
+  "optSections": {
+    "message": "Secciones"
+  },
+  "secLayout": {
+    "message": "Distribución de la ventana"
+  },
+  "optLayoutLead": {
+    "message": "Ajustes de Thunderbird: se aplican a todas las ventanas."
+  },
+  "optPaneLayout": {
+    "message": "Paneles"
+  },
+  "valClassic": {
+    "message": "Clásica"
+  },
+  "valWide": {
+    "message": "Ancha"
+  },
+  "valVertical": {
+    "message": "Tres columnas"
+  },
+  "optListView": {
+    "message": "Vista de la lista de mensajes"
+  },
+  "valCards": {
+    "message": "Tarjetas"
+  },
+  "valTable": {
+    "message": "Tabla"
+  },
+  "optCardRows": {
+    "message": "Líneas por tarjeta"
+  },
+  "optDensity": {
+    "message": "Densidad"
+  },
+  "optDensityHint": {
+    "message": "Espaciado de listas, barras y menús"
+  },
+  "valCompact": {
+    "message": "Compacta"
+  },
+  "valNormal": {
+    "message": "Normal"
+  },
+  "valRelaxed": {
+    "message": "Amplia"
+  },
+  "optCorners": {
+    "message": "Esquinas"
+  },
+  "valSquare": {
+    "message": "Rectas"
+  },
+  "valSoft": {
+    "message": "Suaves"
+  },
+  "valRound": {
+    "message": "Redondas"
+  },
+  "optDarkPalette": {
+    "message": "Paleta del modo oscuro"
+  },
+  "optDarkPaletteHint": {
+    "message": "Se usa cuando Thunderbird está en modo oscuro"
+  },
+  "valGraphite": {
+    "message": "Grafito"
+  },
+  "valBlack": {
+    "message": "Negro"
+  },
+  "valMidnight": {
+    "message": "Medianoche"
+  },
+  "valPlainSidebar": {
+    "message": "Como la lista"
+  },
+  "valBar": {
+    "message": "Barra de acento"
+  },
+  "optUnreadAccent": {
+    "message": "Asuntos no leídos en el color de acento"
+  },
+  "optFlagColor": {
+    "message": "Color de la estrella"
+  },
+  "valGold": {
+    "message": "Dorado"
+  },
+  "valRed": {
+    "message": "Rojo"
+  },
+  "optFolderSelection": {
+    "message": "Carpeta seleccionada"
+  },
+  "optConversationOrder": {
+    "message": "Orden"
+  },
+  "valOldest": {
+    "message": "Antiguos primero"
+  },
+  "valNewest": {
+    "message": "Recientes primero"
+  },
+  "optConversationStyle": {
+    "message": "Disposición de los mensajes"
+  },
+  "valFlat": {
+    "message": "Lista"
+  },
+  "optHeaderStyle": {
+    "message": "Cabecera del mensaje"
+  },
+  "valLarge": {
+    "message": "Asunto grande"
+  },
+  "optLineHeight": {
+    "message": "Interlineado"
+  },
+  "secBackup": {
+    "message": "Copia de seguridad"
+  },
+  "optBackupLead": {
+    "message": "Guarda tus ajustes en un archivo o cárgalos en otro ordenador."
+  },
+  "optExport": {
+    "message": "Exportar…"
+  },
+  "optImport": {
+    "message": "Importar…"
+  },
+  "optImported": {
+    "message": "Ajustes importados"
+  },
+  "optImportError": {
+    "message": "Ese archivo no contiene ajustes de Thunder Theme"
+  },
+  "optResetDone": {
+    "message": "Valores restablecidos"
+  },
+  "secPreviewFolders": {
+    "message": "Carpetas"
+  },
+  "pvInbox": {
+    "message": "Bandeja de entrada"
+  },
+  "pvSent": {
+    "message": "Enviados"
+  },
+  "pvArchive": {
+    "message": "Archivo"
   }
 }

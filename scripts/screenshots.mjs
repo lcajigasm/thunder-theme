@@ -5,7 +5,7 @@
 // screenshot mode (extensions.thunder-theme.selftest.shot) capturing the
 // window and quitting.
 //
-// Usage: node scripts/screenshots.mjs [--lang en|es] [--langpack file.xpi] [shot ...]
+// Usage: node scripts/screenshots.mjs [--lang en|es] [--langpack file.xpi] [--out dir] [shot ...]
 //
 // --lang picks the language of the sample mail and of Thunderbird's interface.
 // A Thunderbird build only ships its own language complete: to capture an
@@ -24,6 +24,7 @@ let outDir = path.join(root, "docs", "screenshots");
 const THUNDERBIRD =
   process.env.THUNDERBIRD ||
   (process.platform === "darwin" ? "/Applications/Thunderbird.app/Contents/MacOS/thunderbird" : "thunderbird");
+const { PRESETS } = await import(path.join(root, "shared", "settings.js"));
 const ID = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8")).browser_specific_settings.gecko.id;
 
 /** Each screenshot: theme settings, colour scheme and what to show. */
@@ -37,7 +38,29 @@ const SHOTS = [
     settings: { accent: "#8e5cf7", sidebarStyle: "tinted", avatarShape: "rounded", folderCounts: "badge", selection: "tinted" },
   },
   { name: "4-settings", dark: true, options: true, settings: {} },
+  { name: "4b-settings-layout", dark: false, options: "#h-layout", settings: {}, extra: true },
+  { name: "4c-settings-conversation", dark: false, options: "#h-conversation", settings: {}, extra: true },
+  // Ready-made styles from the settings page (run them by name).
+  { name: "5-style-apple", dark: false, select: 0, preset: "apple", extra: true },
+  { name: "6-style-outlook", dark: false, select: 0, preset: "outlook", extra: true },
+  { name: "7-style-gmail", dark: false, select: 0, preset: "gmail", extra: true },
+  { name: "8-style-compact", dark: true, select: 0, preset: "compact", extra: true },
+  { name: "9-dark-midnight", dark: true, select: 0, settings: { darkPalette: "midnight", conversationStyle: "cards" }, extra: true },
 ];
+
+/** Thunderbird preferences for a preset's window layout. */
+const LAYOUT_PREFS = {
+  paneLayout: "mail.pane_config.dynamic",
+  listView: "mail.threadpane.listview",
+  cardRows: "mail.threadpane.cardsview.rowcount",
+  density: "mail.uidensity",
+};
+for (const shot of SHOTS) {
+  if (!shot.preset) continue;
+  const { settings, layout } = PRESETS[shot.preset];
+  shot.settings = settings;
+  shot.prefs = Object.fromEntries(Object.entries(layout).map(([k, v]) => [LAYOUT_PREFS[k], v]));
+}
 
 // ------------------------------------------------------------ Options
 
@@ -48,6 +71,7 @@ const option = (name) => {
 };
 const LANG = option("--lang") || "en";
 const LANGPACK = option("--langpack");
+const OUT = option("--out");
 const only = args;
 
 /** Spanish version of the sample mail (English is the source). */
@@ -351,7 +375,9 @@ function userPrefs(profile, shot, file) {
     "extensions.thunder-theme.selftest.folder": "mailbox://nobody@Local%20Folders/Inbox",
     "extensions.thunder-theme.selftest.select": shot.select ?? -1,
     "extensions.thunder-theme.selftest.options": !!shot.options,
+    "extensions.thunder-theme.selftest.optionsHash": typeof shot.options === "string" ? shot.options : "",
     "extensions.thunder-theme.selftest.settings": JSON.stringify(shot.settings || {}),
+    ...(shot.prefs || {}),
   };
   const line = ([k, v]) => `user_pref(${JSON.stringify(k)}, ${typeof v === "string" ? JSON.stringify(v) : v});`;
   fs.writeFileSync(path.join(profile, "user.js"), Object.entries(prefs).map(line).join("\n") + "\n");
@@ -390,10 +416,11 @@ function run(profile, file) {
 
 execFileSync("node", [path.join(root, "scripts", "build.mjs"), "--dev"], { stdio: "inherit" });
 const xpi = path.join(root, "dist", "thunder-theme-dev.xpi");
-outDir = path.join(outDir, LANG);
+outDir = OUT ? path.resolve(OUT) : path.join(outDir, LANG);
 fs.mkdirSync(outDir, { recursive: true });
 
-for (const shot of SHOTS.filter((s) => !only.length || only.includes(s.name))) {
+// Shots marked "extra" (for checking the settings page) only run when named.
+for (const shot of SHOTS.filter((s) => (only.length ? only.includes(s.name) : !s.extra))) {
   const profile = createProfile(xpi);
   const raw = path.join(profile, `${shot.name}.png`);
   userPrefs(profile, shot, raw);

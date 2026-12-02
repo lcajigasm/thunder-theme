@@ -21,9 +21,56 @@
     </div>
   </header>
 
+  <nav class="toolbar" aria-label="" data-i18n-aria="optSections">
+    <div class="search">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>
+      <input type="search" id="search" data-i18n-placeholder="optSearch" data-i18n-aria="optSearch" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="chips" id="nav">
+      <a href="#h-looks" data-i18n="secLooks"></a>
+      <a href="#h-appearance" data-i18n="secAppearance"></a>
+      <a href="#h-layout" data-i18n="secLayout"></a>
+      <a href="#h-list" data-i18n="secList"></a>
+      <a href="#h-folders" data-i18n="secFolders"></a>
+      <a href="#h-conversation" data-i18n="secConversation"></a>
+      <a href="#h-reading" data-i18n="secReading"></a>
+      <a href="#h-backup" data-i18n="secBackup"></a>
+    </div>
+  </nav>
+
   <main class="layout">
     <div class="settings">
-      <section class="recommend" id="recommend" hidden>
+      <section class="looks" aria-labelledby="h-looks">
+        <div class="section-head">
+          <h2 id="h-looks" data-i18n="secLooks"></h2>
+          <span class="badge" id="custom-badge" data-i18n="lookCustom" hidden></span>
+        </div>
+        <p class="section-lead" data-i18n="optLooksLead"></p>
+        <div class="look-grid" id="looks">
+          <button type="button" class="look" data-preset="thunder" aria-pressed="false">
+            <span class="thumb" aria-hidden="true"></span>
+            <b data-i18n="lookThunder"></b><small data-i18n="lookThunderDesc"></small>
+          </button>
+          <button type="button" class="look" data-preset="apple" aria-pressed="false">
+            <span class="thumb" aria-hidden="true"></span>
+            <b data-i18n="lookApple"></b><small data-i18n="lookAppleDesc"></small>
+          </button>
+          <button type="button" class="look" data-preset="outlook" aria-pressed="false">
+            <span class="thumb" aria-hidden="true"></span>
+            <b data-i18n="lookOutlook"></b><small data-i18n="lookOutlookDesc"></small>
+          </button>
+          <button type="button" class="look" data-preset="gmail" aria-pressed="false">
+            <span class="thumb" aria-hidden="true"></span>
+            <b data-i18n="lookGmail"></b><small data-i18n="lookGmailDesc"></small>
+          </button>
+          <button type="button" class="look" data-preset="compact" aria-pressed="false">
+            <span class="thumb" aria-hidden="true"></span>
+            <b data-i18n="lookCompact"></b><small data-i18n="lookCompactDesc"></small>
+          </button>
+        </div>
+      </section>
+
+      <section class="recommend" id="recommend" data-search-skip hidden>
         <div class="recommend-text">
           <h2 data-i18n="secRecommended"></h2>
           <p data-i18n="optRecommendedLead"></p>
@@ -54,12 +101,64 @@
           <div class="segmented" data-key="sidebarStyle" role="group" aria-labelledby="l-sidebar">
             <button type="button" value="grey" data-i18n="valGrey"></button>
             <button type="button" value="tinted" data-i18n="valTintedSidebar"></button>
+            <button type="button" value="plain" data-i18n="valPlainSidebar"></button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="label"><span id="l-corners" data-i18n="optCorners"></span></div>
+          <div class="segmented" data-key="corners" role="group" aria-labelledby="l-corners">
+            <button type="button" value="square" data-i18n="valSquare"></button>
+            <button type="button" value="soft" data-i18n="valSoft"></button>
+            <button type="button" value="round" data-i18n="valRound"></button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="label"><span id="l-dark" data-i18n="optDarkPalette"></span><small data-i18n="optDarkPaletteHint"></small></div>
+          <div class="segmented palettes" data-key="darkPalette" role="group" aria-labelledby="l-dark">
+            <button type="button" value="graphite"><i style="--c:#1e1e1e"></i><span data-i18n="valGraphite"></span></button>
+            <button type="button" value="black"><i style="--c:#000"></i><span data-i18n="valBlack"></span></button>
+            <button type="button" value="midnight"><i style="--c:#161b26"></i><span data-i18n="valMidnight"></span></button>
           </div>
         </div>
         <label class="row">
           <div class="label"><span data-i18n="optFont"></span><small data-i18n="optFontHint"></small></div>
           <input type="text" data-key="font" data-i18n-placeholder="optFontPlaceholder" spellcheck="false">
         </label>
+      </section>
+
+      <section aria-labelledby="h-layout" id="layout-section">
+        <h2 id="h-layout" data-i18n="secLayout"></h2>
+        <p class="section-lead" data-i18n="optLayoutLead"></p>
+        <div class="row">
+          <div class="label"><span id="l-panes" data-i18n="optPaneLayout"></span></div>
+          <div class="segmented" data-layout="paneLayout" role="group" aria-labelledby="l-panes">
+            <button type="button" value="0"><i class="pane-icon classic" aria-hidden="true"></i><span data-i18n="valClassic"></span></button>
+            <button type="button" value="1"><i class="pane-icon wide" aria-hidden="true"></i><span data-i18n="valWide"></span></button>
+            <button type="button" value="2"><i class="pane-icon vertical" aria-hidden="true"></i><span data-i18n="valVertical"></span></button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="label"><span id="l-listview" data-i18n="optListView"></span></div>
+          <div class="segmented" data-layout="listView" role="group" aria-labelledby="l-listview">
+            <button type="button" value="0" data-i18n="valCards"></button>
+            <button type="button" value="1" data-i18n="valTable"></button>
+          </div>
+        </div>
+        <div class="row" data-depends-layout="listView:0">
+          <div class="label"><span id="l-rows" data-i18n="optCardRows"></span></div>
+          <div class="segmented" data-layout="cardRows" role="group" aria-labelledby="l-rows">
+            <button type="button" value="2">2</button>
+            <button type="button" value="3">3</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="label"><span id="l-density" data-i18n="optDensity"></span><small data-i18n="optDensityHint"></small></div>
+          <div class="segmented" data-layout="density" role="group" aria-labelledby="l-density">
+            <button type="button" value="0" data-i18n="valCompact"></button>
+            <button type="button" value="1" data-i18n="valNormal"></button>
+            <button type="button" value="2" data-i18n="valRelaxed"></button>
+          </div>
+        </div>
       </section>
 
       <section aria-labelledby="h-list">
@@ -87,6 +186,7 @@
           <div class="segmented" data-key="selection" role="group" aria-labelledby="l-selection">
             <button type="button" value="filled" data-i18n="valFilled"></button>
             <button type="button" value="tinted" data-i18n="valTinted"></button>
+            <button type="button" value="bar" data-i18n="valBar"></button>
           </div>
         </div>
         <div class="row">
@@ -95,6 +195,19 @@
             <button type="button" value="dotBold" data-i18n="valDotBold"></button>
             <button type="button" value="dot" data-i18n="valDot"></button>
             <button type="button" value="bold" data-i18n="valBold"></button>
+            <button type="button" value="bar" data-i18n="valBar"></button>
+          </div>
+        </div>
+        <label class="row">
+          <div class="label"><span data-i18n="optUnreadAccent"></span></div>
+          <input type="checkbox" class="switch" data-key="unreadAccent">
+        </label>
+        <div class="row">
+          <div class="label"><span id="l-flag" data-i18n="optFlagColor"></span></div>
+          <div class="segmented palettes" data-key="flagColor" role="group" aria-labelledby="l-flag">
+            <button type="button" value="gold"><i style="--c:#f5b301"></i><span data-i18n="valGold"></span></button>
+            <button type="button" value="red"><i style="--c:#e5484d"></i><span data-i18n="valRed"></span></button>
+            <button type="button" value="accent"><i class="accent-dot"></i><span data-i18n="valAccent"></span></button>
           </div>
         </div>
         <div class="row">
@@ -125,6 +238,14 @@
           </div>
         </div>
         <div class="row">
+          <div class="label"><span id="l-fsel" data-i18n="optFolderSelection"></span></div>
+          <div class="segmented" data-key="folderSelection" role="group" aria-labelledby="l-fsel">
+            <button type="button" value="grey" data-i18n="valGrey"></button>
+            <button type="button" value="tinted" data-i18n="valTinted"></button>
+            <button type="button" value="filled" data-i18n="valFilled"></button>
+          </div>
+        </div>
+        <div class="row">
           <div class="label"><span id="l-counts" data-i18n="optFolderCounts"></span></div>
           <div class="segmented" data-key="folderCounts" role="group" aria-labelledby="l-counts">
             <button type="button" value="plain" data-i18n="valPlain"></button>
@@ -139,6 +260,20 @@
           <div class="label"><span data-i18n="optConversation"></span><small data-i18n="optConversationHint"></small></div>
           <input type="checkbox" class="switch" data-key="conversation">
         </label>
+        <div class="row" data-depends="conversation">
+          <div class="label"><span id="l-order" data-i18n="optConversationOrder"></span></div>
+          <div class="segmented" data-key="conversationOrder" role="group" aria-labelledby="l-order">
+            <button type="button" value="oldest" data-i18n="valOldest"></button>
+            <button type="button" value="newest" data-i18n="valNewest"></button>
+          </div>
+        </div>
+        <div class="row" data-depends="conversation">
+          <div class="label"><span id="l-cstyle" data-i18n="optConversationStyle"></span></div>
+          <div class="segmented" data-key="conversationStyle" role="group" aria-labelledby="l-cstyle">
+            <button type="button" value="flat" data-i18n="valFlat"></button>
+            <button type="button" value="cards" data-i18n="valCards"></button>
+          </div>
+        </div>
         <label class="row" data-depends="conversation">
           <div class="label"><span data-i18n="optExpandUnread"></span></div>
           <input type="checkbox" class="switch" data-key="expandUnread">
@@ -174,6 +309,13 @@
 
       <section aria-labelledby="h-reading">
         <h2 id="h-reading" data-i18n="secReading"></h2>
+        <div class="row">
+          <div class="label"><span id="l-header" data-i18n="optHeaderStyle"></span></div>
+          <div class="segmented" data-key="headerStyle" role="group" aria-labelledby="l-header">
+            <button type="button" value="large" data-i18n="valLarge"></button>
+            <button type="button" value="compact" data-i18n="valCompact"></button>
+          </div>
+        </div>
         <label class="row">
           <div class="label"><span data-i18n="optFoldQuotes"></span></div>
           <input type="checkbox" class="switch" data-key="foldQuotes">
@@ -181,6 +323,10 @@
         <div class="row">
           <div class="label"><span id="l-size" data-i18n="optBodySize"></span></div>
           <div class="range"><input type="range" min="11" max="22" step="1" data-key="bodySize" aria-labelledby="l-size"><output data-for="bodySize"></output></div>
+        </div>
+        <div class="row">
+          <div class="label"><span id="l-line" data-i18n="optLineHeight"></span></div>
+          <div class="range"><input type="range" min="120" max="200" step="5" data-key="lineHeight" aria-labelledby="l-line"><output data-for="lineHeight"></output></div>
         </div>
         <div class="row">
           <div class="label"><span id="l-width" data-i18n="optReadingWidth"></span><small data-i18n="optReadingWidthHint"></small></div>
@@ -192,10 +338,30 @@
         </label>
       </section>
 
+      <section aria-labelledby="h-backup">
+        <h2 id="h-backup" data-i18n="secBackup"></h2>
+        <div class="row">
+          <div class="label"><span data-i18n="optBackupLead"></span></div>
+          <div class="buttons">
+            <button type="button" id="export" class="ghost" data-i18n="optExport"></button>
+            <button type="button" id="import" class="ghost" data-i18n="optImport"></button>
+            <input type="file" id="import-file" accept="application/json,.json" hidden>
+          </div>
+        </div>
+      </section>
+
+      <p class="empty" id="no-results" data-i18n="optNoResults" hidden></p>
       <p class="tip" data-i18n="optTip"></p>
     </div>
 
     <aside class="preview-wrap" aria-hidden="true">
+      <h2 data-i18n="secPreviewFolders"></h2>
+      <div class="preview folders" id="preview-folders">
+        <div class="fv-row selected"><i class="fv-icon" style="--f:var(--f-inbox)"></i><span data-i18n="pvInbox"></span><b class="fv-count">2</b></div>
+        <div class="fv-row"><i class="fv-icon" style="--f:var(--f-sent)"></i><span data-i18n="pvSent"></span></div>
+        <div class="fv-row"><i class="fv-icon" style="--f:var(--f-archive)"></i><span data-i18n="pvArchive"></span></div>
+      </div>
+
       <h2 data-i18n="secPreview"></h2>
       <div class="preview" id="preview">
         <div class="pv-row selected">
@@ -222,7 +388,7 @@
           <div class="pv-text">
             <div class="pv-line"><b class="pv-sender">Hugo Meana</b><span class="pv-date" data-i18n="yesterday"></span></div>
             <div class="pv-subject" data-i18n="pvSubject3"></div>
-            <div class="pv-chips"></div>
+            <div class="pv-chips"><span class="pv-star">★</span></div>
           </div>
         </div>
       </div>

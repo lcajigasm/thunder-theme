@@ -1,5 +1,37 @@
 # Changelog
 
+## Unreleased
+
+**Ready-made styles**
+- New *Style* gallery at the top of the settings page: Thunder (the default), Apple Mail style, Outlook style, Gmail style and Compact. Each one sets the theme options and Thunderbird's window layout, and *Undo* restores what you had. A *Customized* badge shows when your settings no longer match a style.
+
+**New settings**
+- Window layout (Thunderbird's own settings, applied live): classic, wide or three-column panes; cards or table list; 2 or 3 lines per card; compact, default or relaxed density.
+- Corners: square, soft or round, for list rows, folders, buttons and tabs.
+- Dark mode palette: graphite (default), black for OLED screens, or midnight blue.
+- Sidebar: new *Same as list* option.
+- Selection and unread indicator: new *Accent bar* option (Outlook style).
+- Unread subjects in the accent colour.
+- Star colour: gold, red or accent.
+- Selected folder: grey, tinted or filled with the accent.
+- Conversation order: oldest or newest first.
+- Conversation layout: a list, or each message in its own card.
+- Message header: large subject or compact.
+- Line spacing for message text.
+- Backup: export the settings to a file and import them elsewhere.
+
+**Settings page**
+- Search box and section shortcuts that stay in view.
+- Folder pane preview, and the previews now show corners, accent bars, star colour, dark palette, conversation order and cards.
+- Reset to defaults can be undone. The page follows changes made in another window.
+
+**Improvements**
+- List avatars follow Thunderbird's density (smaller in compact mode, larger in relaxed mode).
+- Smooth hover and selection transitions (off with reduced motion), thin scrollbars, more space between accounts in the folder pane.
+- Conversation: the sender's address gives way before the name when space is short.
+- The header's tags follow the label shape setting.
+- The recommended settings card accepts two-line cards.
+
 ## 0.3.0
 
 First version prepared for addons.thunderbird.net.

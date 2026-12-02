@@ -48,6 +48,13 @@
 
 :root[thunder-theme] #folderTree {
   padding-inline: 8px;
+  scrollbar-width: thin;
+
+  /* Breathing room between accounts, as in Mail's sidebar sections. */
+  & > li[data-server-type] + li[data-server-type],
+  & > li[data-mode] + li[data-mode] {
+    margin-block-start: 10px;
+  }
 
   /* Account rows and mode headers as small grey section titles. */
   & li[data-mode] > .mode-container,
@@ -62,10 +69,11 @@
   }
 
   & li > .container {
-    border-radius: 6px !important;
+    border-radius: var(--mt-radius-sm) !important;
     border-color: transparent !important;
     min-height: 26px;
     color: var(--mt-fg);
+    transition: background-color var(--mt-ease);
   }
 
   & li:not(.selected) > .container:hover {
@@ -118,6 +126,8 @@
 
 :root[thunder-theme] #threadTree {
   background-color: var(--mt-bg);
+  scrollbar-width: thin;
+  --mt-bar-color: var(--mt-accent);
   --tree-pane-background: var(--mt-bg);
   --tree-card-background: var(--mt-bg);
   --tree-card-border: transparent;
@@ -150,6 +160,7 @@
     & > .card-container {
       border: 0;
       border-radius: var(--mt-radius);
+      transition: background-color var(--mt-ease);
       /* Separator inset to the text column, hidden on hover and selection. */
       background-image: linear-gradient(var(--mt-sep), var(--mt-sep));
       background-size: calc(100% - var(--mt-text-inset, 24px)) 1px;
@@ -174,6 +185,7 @@
 
   & [is="tree-view-table-body"]:is(:focus, :focus-within) .card-layout.selected > td > .card-container {
     color: var(--mt-accent-text);
+    --mt-bar-color: var(--mt-accent-text);
     --read-status-fill: var(--mt-accent-text);
     --read-status-stroke: var(--mt-accent-text);
 
@@ -186,6 +198,13 @@
     }
   }
 
+  /* Avatar size follows Thunderbird's density and the number of card rows. */
+  --mt-avatar-size: 34px;
+
+  &.cards-row-compact {
+    --mt-avatar-size: 26px;
+  }
+
   & .card-container {
     padding-inline-end: 6px;
     --mt-text-inset: 24px;
@@ -193,7 +212,7 @@
     /* Avatar column between the unread dot and the text. */
     &:has(> .mt-avatar) {
       grid-template-columns: auto auto minmax(0, 1fr);
-      --mt-text-inset: 62px;
+      --mt-text-inset: calc(28px + var(--mt-avatar-size));
     }
 
     & > .mt-avatar {
@@ -265,7 +284,7 @@
   & .card-layout td button.twisty {
     border-color: transparent !important;
     background-color: color-mix(in srgb, var(--mt-fg) 7%, transparent);
-    border-radius: 5px;
+    border-radius: min(5px, var(--mt-radius-sm));
     opacity: 1;
     color: var(--mt-fg-2);
   }
@@ -280,11 +299,6 @@
     }
   }
 
-  /* Two-row cards: smaller avatar. */
-  &.cards-row-compact .card-container > .mt-avatar {
-    --mt-avatar-size: 26px;
-  }
-
   /* Like Mimestream: no "more" menu or empty star until hover or selection. */
   & .card-layout:not(:hover, .selected) .tree-button-more,
   & .card-layout:not(:hover, .selected, [data-properties~="flagged"]) .tree-button-flag {
@@ -296,6 +310,23 @@
     --thread-pane-flag-fill: var(--mt-star);
     --thread-pane-flag-stroke: var(--mt-star);
     opacity: 1;
+  }
+}
+
+/* Density: smaller avatars in compact mode, larger in relaxed mode. */
+:root[thunder-theme][uidensity="compact"] #threadTree[rows="thread-card"] {
+  --mt-avatar-size: 28px;
+
+  &.cards-row-compact {
+    --mt-avatar-size: 20px;
+  }
+}
+
+:root[thunder-theme][uidensity="touch"] #threadTree[rows="thread-card"] {
+  --mt-avatar-size: 40px;
+
+  &.cards-row-compact {
+    --mt-avatar-size: 30px;
   }
 }
 
@@ -368,15 +399,16 @@
 }
 
 /* Tinted selection instead of the solid accent. */
-:root[thunder-theme][tt-selection="tinted"] #threadTree {
+:root[thunder-theme]:is([tt-selection="tinted"], [tt-selection="bar"]) #threadTree {
   --tree-card-background-selected: color-mix(in srgb, var(--mt-accent) 20%, var(--mt-bg));
   --tree-card-background-selected-current: color-mix(in srgb, var(--mt-accent) 24%, var(--mt-bg));
   --listbox-focused-selected-bg: color-mix(in srgb, var(--mt-accent) 22%, var(--mt-bg));
   --listbox-selected-color: var(--mt-fg);
 }
 
-:root[thunder-theme][tt-selection="tinted"] #threadTree[rows="thread-card"] [is="tree-view-table-body"]:is(:focus, :focus-within) .card-layout.selected > td > .card-container {
+:root[thunder-theme]:is([tt-selection="tinted"], [tt-selection="bar"]) #threadTree[rows="thread-card"] [is="tree-view-table-body"]:is(:focus, :focus-within) .card-layout.selected > td > .card-container {
   color: var(--mt-fg);
+  --mt-bar-color: var(--mt-accent);
   --read-status-fill: var(--mt-accent);
   --read-status-stroke: var(--mt-accent);
 
@@ -388,7 +420,41 @@
   }
 }
 
+/* Selection with an accent bar on the leading edge (Outlook style). */
+:root[thunder-theme][tt-selection="bar"] #threadTree {
+  & .card-layout.selected > td > .card-container {
+    box-shadow: inset 3px 0 0 var(--mt-accent);
+  }
+
+  & tr.selected > td:first-child {
+    box-shadow: inset 3px 0 0 var(--mt-accent);
+  }
+}
+
 /* Unread indicator */
+:root[thunder-theme][tt-unread="bar"] #threadTree {
+  & .card-layout[data-properties~="unread"] {
+    --read-status-display: none;
+
+    & > td > .card-container {
+      box-shadow: inset 3px 0 0 var(--mt-bar-color);
+    }
+  }
+
+  & tr[data-properties~="unread"] > td:first-child {
+    box-shadow: inset 3px 0 0 var(--mt-bar-color);
+  }
+}
+
+/* Unread subject in the accent colour (Outlook style). */
+:root[thunder-theme][tt-unread-accent="on"] #threadTree .card-layout[data-properties~="unread"] .card-container .subject {
+  color: var(--mt-accent);
+}
+
+:root[thunder-theme][tt-unread-accent="on"][tt-selection="filled"] #threadTree [is="tree-view-table-body"]:is(:focus, :focus-within) .card-layout.selected .card-container .subject {
+  color: inherit;
+}
+
 :root[thunder-theme][tt-unread="bold"] #threadTree[rows="thread-card"] .card-layout[data-properties~="unread"] {
   --read-status-display: none;
 }
@@ -450,6 +516,24 @@
   --mt-avatar-color: color-mix(in srgb, var(--mt-fg-2) 85%, var(--mt-bg)) !important;
 }
 
+/* Selected folder: tinted with the accent, or filled with it. */
+:root[thunder-theme][tt-folder-selection="tinted"] {
+  --mt-sidebar-select: color-mix(in srgb, var(--mt-accent) 17%, var(--mt-sidebar-base));
+}
+
+:root[thunder-theme][tt-folder-selection="filled"] #folderTree li.selected > .container {
+  background-color: var(--mt-accent) !important;
+  color: var(--mt-accent-text) !important;
+
+  & > .icon {
+    --icon-color: var(--mt-accent-text) !important;
+  }
+
+  & .folder-count-badge {
+    color: inherit !important;
+  }
+}
+
 /* Unread counts as accent badges instead of plain numbers. */
 :root[thunder-theme][tt-folder-counts="badge"] #folderTree .unread > .container .folder-count-badge.unread-count {
   background: var(--mt-accent) !important;
@@ -459,4 +543,10 @@
   font-size: 0.85em;
   font-weight: 600 !important;
   line-height: 1.5;
+}
+
+/* Badge on a filled selected folder: inverted so it stays visible. */
+:root[thunder-theme][tt-folder-selection="filled"][tt-folder-counts="badge"] #folderTree li.selected.unread > .container .folder-count-badge.unread-count {
+  background: var(--mt-accent-text) !important;
+  color: var(--mt-accent) !important;
 }

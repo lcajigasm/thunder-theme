@@ -19,7 +19,7 @@ html.thunder-theme-proportional :is(.moz-text-plain, .moz-text-flowed) pre,
 html.thunder-theme-proportional pre.moz-quote-pre {
   font-family: var(--tt-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif) !important;
   font-size: var(--tt-body-size, 14px) !important;
-  line-height: 1.5 !important;
+  line-height: var(--tt-line-height, 1.5) !important;
 }
 
 /* Only <pre> wraps its own line breaks: format=flowed mail is a <div> that

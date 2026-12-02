@@ -28,9 +28,10 @@
 :root[thunder-theme] unified-toolbar {
   & .unified-toolbar-button,
   & toolbarbutton {
-    border-radius: 6px !important;
+    border-radius: var(--mt-radius-sm) !important;
     border-color: transparent !important;
     background-color: transparent;
+    transition: background-color var(--mt-ease);
 
     &:hover {
       background-color: color-mix(in srgb, var(--mt-fg) 8%, transparent) !important;
@@ -41,7 +42,7 @@
     --search-bar-border-color: transparent;
     --search-bar-background: color-mix(in srgb, var(--mt-fg) 6%, transparent);
     --search-bar-focus-background: var(--mt-bg);
-    border-radius: 7px;
+    border-radius: var(--mt-radius);
   }
 }
 
@@ -49,6 +50,13 @@
   font-family: var(--mt-font);
 
   & .tab-background {
-    border-radius: 7px 7px 0 0;
+    border-radius: var(--mt-radius) var(--mt-radius) 0 0;
   }
 }
+
+/* Spaces toolbar: buttons with the theme's corners. */
+:root[thunder-theme] #spacesToolbar .spaces-toolbar-button {
+  border-radius: var(--mt-radius-sm) !important;
+  transition: background-color var(--mt-ease);
+}
+

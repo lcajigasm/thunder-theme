@@ -63,6 +63,51 @@
         "parameters": []
       },
       {
+        "name": "getLayout",
+        "type": "function",
+        "async": true,
+        "description": "Returns Thunderbird's window layout preferences: pane layout, cards or table list, card rows and density.",
+        "parameters": []
+      },
+      {
+        "name": "setLayout",
+        "type": "function",
+        "async": true,
+        "description": "Sets Thunderbird's window layout preferences (fixed list of preferences and values). Only called from the settings page.",
+        "parameters": [
+          {
+            "name": "layout",
+            "type": "object",
+            "properties": {
+              "paneLayout": {
+                "type": "integer",
+                "optional": true,
+                "minimum": 0,
+                "maximum": 2
+              },
+              "listView": {
+                "type": "integer",
+                "optional": true,
+                "minimum": 0,
+                "maximum": 1
+              },
+              "cardRows": {
+                "type": "integer",
+                "optional": true,
+                "minimum": 2,
+                "maximum": 3
+              },
+              "density": {
+                "type": "integer",
+                "optional": true,
+                "minimum": 0,
+                "maximum": 2
+              }
+            }
+          }
+        ]
+      },
+      {
         "name": "setConversationMode",
         "type": "function",
         "async": true,

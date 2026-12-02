@@ -60,7 +60,8 @@
   & .message-header-view-button > .toolbarbutton-menubutton-dropmarker {
     border-color: transparent !important;
     background-color: transparent !important;
-    border-radius: 6px !important;
+    border-radius: var(--mt-radius-sm) !important;
+    transition: background-color var(--mt-ease);
     box-shadow: none !important;
   }
 
@@ -71,9 +72,23 @@
 
   /* Tags/labels row as soft chips. */
   & #expandedtagsBox .tag {
-    border-radius: 4px;
+    border-radius: var(--mt-chip-radius, 4px);
     padding-inline: 6px;
     font-weight: 500;
+  }
+}
+
+/* Compact header (setting): smaller subject and tighter spacing. */
+:root[thunder-theme][tt-header-style="compact"] #messageHeader {
+  padding: 10px 16px 8px !important;
+
+  & #headerSubjectSecurityContainer {
+    margin-bottom: 4px;
+  }
+
+  & #expandedsubjectBox {
+    font-size: 1.2em;
+    letter-spacing: -0.005em;
   }
 }
 
@@ -120,6 +135,16 @@
 
 :root[thunder-theme] #attachmentList .attachmentItem {
   border: 1px solid var(--mt-sep);
-  border-radius: 6px;
+  border-radius: var(--mt-radius-sm);
   background: var(--mt-bg);
+  transition: background-color var(--mt-ease);
+
+  &:hover {
+    background: var(--mt-hover);
+  }
+}
+
+/* Label shape (setting) also for the header's tags. */
+:root[thunder-theme][tt-chip-shape="pill"] {
+  --mt-chip-radius: 999px;
 }

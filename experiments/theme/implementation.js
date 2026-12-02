@@ -447,7 +447,7 @@ function screenshotMode(extension) {
         await new Promise((r) => setTimeout(r, 1500));
       }
       if (prefs.getBoolPref("extensions.thunder-theme.selftest.options", false)) {
-        const url = extension.baseURI.resolve("options/options.html");
+        const url = extension.baseURI.resolve("options/options.html") + prefs.getStringPref("extensions.thunder-theme.selftest.optionsHash", "");
         const open = tabmail.tabInfo.find((t) => t.browser?.currentURI?.spec === url);
         if (open) tabmail.switchToTab(open);
         else tabmail.openTab("contentTab", { url });
@@ -633,11 +633,38 @@ const RECOMMENDED_PREFS = {
   "mailnews.default_view_flags": 1,
 };
 
+/** Values also accepted as "recommended" (the user's own choice). */
+const RECOMMENDED_ALSO = {
+  // Two-row cards are a supported variant (compact look).
+  "mail.threadpane.cardsview.rowcount": [2],
+};
+
 function recommendedState() {
-  return Object.entries(RECOMMENDED_PREFS).map(([name, value]) => ({
-    name,
-    ok: Services.prefs.getIntPref(name, -1) === value,
-  }));
+  return Object.entries(RECOMMENDED_PREFS).map(([name, value]) => {
+    const current = Services.prefs.getIntPref(name, -1);
+    return { name, ok: current === value || (RECOMMENDED_ALSO[name] || []).includes(current) };
+  });
+}
+
+/**
+ * Window layout preferences the settings page can change, with the values
+ * Thunderbird accepts for each. Thunderbird watches all of them and updates
+ * open windows right away.
+ */
+const LAYOUT_PREFS = {
+  paneLayout: { pref: "mail.pane_config.dynamic", values: [0, 1, 2], fallback: 2 },
+  listView: { pref: "mail.threadpane.listview", values: [0, 1], fallback: 0 },
+  cardRows: { pref: "mail.threadpane.cardsview.rowcount", values: [2, 3], fallback: 3 },
+  density: { pref: "mail.uidensity", values: [0, 1, 2], fallback: 1 },
+};
+
+function layoutState() {
+  const out = {};
+  for (const [key, { pref, values, fallback }] of Object.entries(LAYOUT_PREFS)) {
+    const value = Services.prefs.getIntPref(pref, fallback);
+    out[key] = values.includes(value) ? value : fallback;
+  }
+  return out;
 }
 
 // ------------------------------------------------- Pestañas
@@ -714,6 +741,17 @@ var ThunderTheme = class extends ExtensionCommon.ExtensionAPI {
         },
         async getRecommendedSettings() {
           return recommendedState();
+        },
+        async getLayout() {
+          return layoutState();
+        },
+        async setLayout(value) {
+          for (const [key, raw] of Object.entries(value || {})) {
+            const spec = LAYOUT_PREFS[key];
+            const n = Number(raw);
+            if (spec && spec.values.includes(n)) Services.prefs.setIntPref(spec.pref, n);
+          }
+          return layoutState();
         },
         async applyRecommendedSettings() {
           for (const [name, value] of Object.entries(RECOMMENDED_PREFS)) Services.prefs.setIntPref(name, value);
