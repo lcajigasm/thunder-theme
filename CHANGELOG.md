@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
 
 **Helpers** (new settings section; ideas from Gmail, Apple Mail, Outlook and Hey)
 - *Unsubscribe* button on newsletters, from the `List-Unsubscribe` header: it opens the sender's page in your browser or writes the unsubscribe email for you to send.

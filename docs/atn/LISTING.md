@@ -51,6 +51,14 @@ A clean, modern look for Thunderbird: sender avatars, a refined cards view, and 
 <li>Quoted text hidden behind a <b>•••</b> button.</li>
 <li>Includes your sent replies and skips duplicate copies (such as Gmail's All Mail).</li>
 <li>Safe by default: remote content stays blocked until you press <i>Show images</i>, and scripts, forms and frames are always removed.</li>
+<li>Attachments of every message in the thread, and <i>Expand all</i> / <i>Collapse all</i>.</li>
+</ul>
+
+<b>Helpers</b> (ideas from Gmail, Apple Mail and Hey; each can be turned off)
+<ul>
+<li>An <i>Unsubscribe</i> button on newsletters: it opens the sender's page in your browser or writes the email for you to send. Nothing is sent on its own.</li>
+<li>One-time codes in a message get a <i>Copy code</i> button.</li>
+<li>Tracking pixels stay blocked in the conversation even after <i>Show images</i>.</li>
 </ul>
 
 <b>Settings</b> (Add-ons Manager → Thunder Theme → Options), applied instantly with a live preview:
