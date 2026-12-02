@@ -60,6 +60,22 @@
     return letters.toUpperCase();
   }
 
+  // Fotos remotas (ajuste opcional): las busca la parte privilegiada.
+  const photoCache = new Map();
+  function senderPhoto(email) {
+    email = String(email || "").toLowerCase();
+    if (!SETTINGS.remotePhotos || SETTINGS.remotePhotos === "off" || !email.includes("@")) return Promise.resolve(null);
+    if (!photoCache.has(email)) {
+      photoCache.set(
+        email,
+        send({ cmd: "tt:avatars", emails: [email] })
+          .then((r) => (r && r[email]) || null)
+          .catch(() => null)
+      );
+    }
+    return photoCache.get(email);
+  }
+
   // Paleta de avatares sobria, legible con texto blanco.
   const AVATAR_COLORS = ["#5e81f4", "#34a77d", "#e0773c", "#c25bd6", "#d8505f", "#3f9fbf", "#8a7cf0", "#b38a2e"];
   function avatarColor(raw) {
@@ -523,6 +539,7 @@
     const root = document.documentElement;
     root.classList.add("thunder-theme");
     root.classList.toggle("thunder-theme-proportional", !!s.plainTextProportional);
+    root.classList.toggle("thunder-theme-html-font", s.htmlFont !== false);
     if (s.fontStack) root.style.setProperty("--tt-font", s.fontStack);
     root.style.setProperty("--tt-accent", s.systemAccent ? "AccentColor" : s.accent || "#187df6");
     root.style.setProperty("--tt-body-size", `${s.bodySize || 14}px`);
@@ -664,6 +681,11 @@
       const from = parseAddress(m.author);
       const avatar = el("div", { class: "avatar", text: initials(m.author) });
       avatar.style.background = SETTINGS.avatarColors === "mono" ? "color-mix(in srgb, var(--fg) 45%, transparent)" : avatarColor(m.author);
+      senderPhoto(from.email).then((url) => {
+        if (!url) return;
+        avatar.style.background = `#fff url("${url}") center / cover no-repeat`;
+        avatar.style.color = "transparent";
+      });
       const fromLine = el(
         "div",
         { class: "from" },

@@ -229,6 +229,14 @@
       user-select: none;
     }
 
+    /* Remote picture (setting): it covers the initials; logos with a
+       transparent background sit on white. */
+    & > .mt-avatar.mt-has-photo {
+      background: #fff center / cover no-repeat;
+      color: transparent;
+      box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.12);
+    }
+
     & .sender {
       font-weight: 600;
       font-size: 1rem;

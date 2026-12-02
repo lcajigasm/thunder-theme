@@ -190,6 +190,8 @@ async function handle(msg, sender) {
   switch (msg?.cmd) {
     case "tt:conversation":
       return conversationFor(sender.tab);
+    case "tt:avatars":
+      return browser.ThunderTheme.getAvatars((msg.emails || []).map(String));
     case "tt:snippets": {
       const out = {};
       await Promise.all((msg.ids || []).map(async (id) => (out[id] = await snippetOf(id))));

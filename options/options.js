@@ -132,10 +132,21 @@ function render() {
   // Thunderbird layout (hidden when the page runs without the experiment).
   document.getElementById("layout-section").hidden = !layout;
   document.querySelector('#nav a[href="#h-layout"]').hidden = !layout;
-  for (const seg of document.querySelectorAll(".segmented[data-layout]")) {
+  for (const row of document.querySelectorAll(".tb-only")) row.hidden = !layout;
+  for (const input of document.querySelectorAll("input[type=checkbox][data-layout]")) {
+  input.addEventListener("change", () => {
+    const value = input.checked ? input.dataset.on ?? 1 : input.dataset.off ?? 0;
+    setLayout({ [input.dataset.layout]: Number(value) });
+  });
+}
+
+for (const seg of document.querySelectorAll(".segmented[data-layout]")) {
     for (const btn of seg.querySelectorAll("button")) {
       btn.setAttribute("aria-pressed", String(Number(btn.value) === layout?.[seg.dataset.layout]));
     }
+  }
+  for (const input of document.querySelectorAll("input[type=checkbox][data-layout]")) {
+    input.checked = layout?.[input.dataset.layout] === Number(input.dataset.on ?? 1);
   }
 
   // Options that only matter when another one is on.
@@ -212,6 +223,13 @@ for (const seg of document.querySelectorAll(".segmented[data-key]")) {
   seg.addEventListener("click", (e) => {
     const btn = e.target.closest("button");
     if (btn && !btn.disabled) set(seg.dataset.key, btn.value);
+  });
+}
+
+for (const input of document.querySelectorAll("input[type=checkbox][data-layout]")) {
+  input.addEventListener("change", () => {
+    const value = input.checked ? input.dataset.on ?? 1 : input.dataset.off ?? 0;
+    setLayout({ [input.dataset.layout]: Number(value) });
   });
 }
 

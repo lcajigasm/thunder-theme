@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+**Reading**
+- New *Message header* section in the settings: sender picture (none, small, large), action buttons (icons and text, icons, text), field names and all headers. These are Thunderbird's own header settings, applied live; each style sets them too.
+- Calmer header: tighter rows, grey field names and dates, and the sender's initial in the same colour as in the list.
+- Dark-mode reading: choose whether Thunderbird darkens mail or keeps its original colours, and whether its switch shows in the header.
+- In dark mode the message sits on a rounded sheet with a margin, so light HTML mail no longer runs edge to edge into the dark window (can be turned off).
+- HTML mail uses the theme font, and the message has more breathing room.
+
+**Pictures from the internet** (optional, off by default)
+- The sender's Gravatar photo in the list, the header and the conversation.
+- *Gravatar and logos* also shows the company logo for mail from organisations: the verified BIMI logo (as in Gmail and Apple Mail) or the site icon. Only hashes and domains are sent; see PRIVACY.md.
+- Avatar colours now follow the address, so a sender has the same colour everywhere.
+
 ## 0.4.0
 
 **Ready-made styles**
