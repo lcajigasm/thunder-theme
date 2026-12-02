@@ -63,17 +63,32 @@
         "parameters": []
       },
       {
+        "name": "getAvatars",
+        "type": "function",
+        "async": true,
+        "description": "Returns Gravatar pictures (data: URLs) for the given sender addresses, only when the user turned on remote avatars.",
+        "parameters": [
+          {
+            "name": "emails",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      {
         "name": "getLayout",
         "type": "function",
         "async": true,
-        "description": "Returns Thunderbird's window layout preferences: pane layout, cards or table list, card rows and density.",
+        "description": "Returns Thunderbird's window layout, message header and dark message preferences.",
         "parameters": []
       },
       {
         "name": "setLayout",
         "type": "function",
         "async": true,
-        "description": "Sets Thunderbird's window layout preferences (fixed list of preferences and values). Only called from the settings page.",
+        "description": "Sets Thunderbird's window layout, message header and dark message preferences (fixed list of preferences and values). Only called from the settings page.",
         "parameters": [
           {
             "name": "layout",
@@ -98,6 +113,42 @@
                 "maximum": 3
               },
               "density": {
+                "type": "integer",
+                "optional": true,
+                "minimum": 0,
+                "maximum": 2
+              },
+              "allHeaders": {
+                "type": "integer",
+                "optional": true,
+                "minimum": 1,
+                "maximum": 2
+              },
+              "darkReader": {
+                "type": "integer",
+                "optional": true,
+                "minimum": 0,
+                "maximum": 1
+              },
+              "darkToggle": {
+                "type": "integer",
+                "optional": true,
+                "minimum": 0,
+                "maximum": 1
+              },
+              "headerAvatar": {
+                "type": "integer",
+                "optional": true,
+                "minimum": 0,
+                "maximum": 2
+              },
+              "headerLabels": {
+                "type": "integer",
+                "optional": true,
+                "minimum": 0,
+                "maximum": 1
+              },
+              "headerButtons": {
                 "type": "integer",
                 "optional": true,
                 "minimum": 0,

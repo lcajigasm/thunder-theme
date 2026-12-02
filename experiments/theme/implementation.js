@@ -19,8 +19,11 @@
 var { ExtensionCommon } = ChromeUtils.importESModule(
   "resource://gre/modules/ExtensionCommon.sys.mjs"
 );
-var { setTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
+var { setTimeout, clearTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
 var { NetUtil } = ChromeUtils.importESModule("resource://gre/modules/NetUtil.sys.mjs");
+// A privileged fetch: a window's fetch would apply CORS, which icon and DNS
+// services don't allow.
+Cu.importGlobalProperties(["fetch"]);
 
 const STYLE_ID = "thunder-theme-style";
 const ROOT_ATTR = "thunder-theme";
@@ -68,7 +71,7 @@ const DEBUG = Services.prefs.getBoolPref("extensions.thunder-theme.debug", false
 const trace = (...a) => DEBUG && dump(`THUNDER-THEME: ${a.join(" ")}\n`);
 
 let styles = {};
-let options = { conversation: true, avatars: true, vars: {}, attrs: {} };
+let options = { conversation: true, avatars: true, remotePhotos: "off", vars: {}, attrs: {} };
 /** Variables and attributes set on each document, to clean them up. */
 let appliedVars = new Set();
 let appliedAttrs = new Set();
@@ -123,8 +126,10 @@ function applyToDocument(doc) {
   if (kind === "message") hookHeader(doc.defaultView);
   if (kind === "pane") {
     patchPane(doc.defaultView);
-    if (options.avatars) watchList(doc.defaultView);
-    else unwatchList(doc.defaultView);
+    if (options.avatars) {
+      watchList(doc.defaultView);
+      doc.querySelectorAll("#threadTree .card-layout").forEach(decorateRow);
+    } else unwatchList(doc.defaultView);
     // @dev-start
     selfTest(doc.defaultView);
     // @dev-end
@@ -277,6 +282,20 @@ function hookHeader(win) {
           on = knownConversations.get(hdr.messageId) ?? threadSizeInFolder(hdr) > 1;
         }
         root.toggleAttribute(CONV_ATTR, on);
+        // Sender colour for the header avatar, the same as in the list.
+        const author = hdr?.mime2DecodedAuthor || hdr?.author || "";
+        const email = senderParts(author).key;
+        if (author) root.style.setProperty("--mt-sender-color", colorOf(email));
+        else root.style.removeProperty("--mt-sender-color");
+        root.style.removeProperty("--mt-sender-photo");
+        root.removeAttribute("tt-sender-photo");
+        if (options.remotePhotos !== "off" && email.includes("@")) {
+          remoteAvatar(win, email).then((url) => {
+            if (!url || win.gMessage !== hdr) return;
+            root.style.setProperty("--mt-sender-photo", `url("${url}")`);
+            root.setAttribute("tt-sender-photo", "");
+          });
+        }
       } catch (e) {
         console.error("Thunder Theme:", e);
       }
@@ -287,6 +306,9 @@ function hookHeader(win) {
 }
 
 function unhookHeader(win) {
+  win?.document?.documentElement?.style.removeProperty("--mt-sender-color");
+  win?.document?.documentElement?.style.removeProperty("--mt-sender-photo");
+  win?.document?.documentElement?.removeAttribute("tt-sender-photo");
   const listener = win?.__thunderThemeListener;
   if (!listener) return;
   const i = win.gMessageListeners?.indexOf(listener) ?? -1;
@@ -320,6 +342,23 @@ function colorOf(key) {
   return AVATAR_COLORS[h % AVATAR_COLORS.length];
 }
 
+/** Sender address of a list row, from the message (the row may show only the name). */
+function rowEmail(row) {
+  try {
+    const win = row.ownerDocument.defaultView;
+    const raw = row.wrappedJSObject || row;
+    const index = raw.index ?? row.index;
+    const view = win.gDBView || win.wrappedJSObject?.gDBView;
+    if (!view || !(index >= 0)) return "";
+    const hdr = view.getMsgHdrAt(index);
+    const author = hdr?.mime2DecodedAuthor || hdr?.author || "";
+    const m = author.match(/<([^>]+)>/) || author.match(/([^\s<>"]+@[^\s<>"]+)/);
+    return m ? m[1].trim().toLowerCase() : "";
+  } catch {
+    return "";
+  }
+}
+
 function decorateRow(row) {
   if (row?.nodeType !== 1 || !row.classList.contains("card-layout")) return;
   const container = row.querySelector(".card-container");
@@ -338,11 +377,182 @@ function decorateRow(row) {
     if (status) status.after(avatar);
     else container.prepend(avatar);
   }
-  if (avatar.dataset.sender === sender) return;
-  avatar.dataset.sender = sender;
+  const email = rowEmail(row);
+  const state = `${sender}|${email}|${options.remotePhotos}`;
+  if (avatar.dataset.state === state) return;
+  avatar.dataset.state = state;
   const { name, key } = senderParts(sender);
   avatar.textContent = initialsOf(name);
-  avatar.style.setProperty("--mt-avatar-color", colorOf(key));
+  // The colour follows the address, as in the header and the conversation.
+  avatar.style.setProperty("--mt-avatar-color", colorOf(email || key));
+  showPhoto(avatar, null);
+  if (options.remotePhotos !== "off" && email) {
+    remoteAvatar(row.ownerDocument.defaultView, email).then((url) => {
+      if (avatar.dataset.state === state) showPhoto(avatar, url);
+    });
+  }
+}
+
+function showPhoto(avatar, url) {
+  if (url) {
+    avatar.style.backgroundImage = `url("${url}")`;
+    avatar.classList.add("mt-has-photo");
+  } else {
+    avatar.style.removeProperty("background-image");
+    avatar.classList.remove("mt-has-photo");
+  }
+}
+
+// ------------------------------------------------- Remote avatars (opt-in)
+
+/**
+ * Sender pictures from the internet, only when the user turns them on.
+ *  - "gravatar": the person's Gravatar (WordPress.com accounts have one
+ *    too). Gravatar gets the SHA-256 hash of the address,
+ *    never the address itself, and answers 404 when there is no picture.
+ *  - "all": also the company logo for mail from organisations: the BIMI logo
+ *    the domain publishes in DNS (the verified logo Gmail, Apple Mail and
+ *    Yahoo show), or else the site's icon. Only the domain is sent, and never
+ *    for personal mail services (gmail.com, outlook.com…).
+ * Google and Microsoft account photos need the user to sign in to those
+ * services with an app registered there, so they are not available here.
+ * Results, including "none", are kept for the session as data: URLs.
+ */
+const avatarCache = new Map();
+const logoCache = new Map();
+const avatarQueue = [];
+let avatarActive = 0;
+const AVATAR_PARALLEL = 4;
+
+const PERSONAL_DOMAINS = new Set(
+  (
+    "gmail.com googlemail.com outlook.com outlook.es hotmail.com hotmail.es hotmail.co.uk hotmail.fr live.com " +
+    "live.com.mx msn.com yahoo.com yahoo.es yahoo.co.uk yahoo.fr ymail.com icloud.com me.com mac.com aol.com " +
+    "proton.me protonmail.com pm.me gmx.com gmx.de gmx.net gmx.es web.de mail.com zoho.com yandex.com yandex.ru " +
+    "mail.ru fastmail.com hey.com tutanota.com tuta.io orange.fr free.fr laposte.net libero.it qq.com 163.com"
+  ).split(" ")
+);
+
+// Example and private names (RFC 2606, RFC 6761 and common internal ones).
+const RESERVED_DOMAIN = /(^|\.)(example(\.(com|net|org))?|test|invalid|localhost|local|internal|lan|home\.arpa)$/;
+
+function remoteAvatar(win, email) {
+  email = String(email || "").trim().toLowerCase();
+  if (!email.includes("@") || RESERVED_DOMAIN.test(email.split("@").pop())) return Promise.resolve(null);
+  const mode = options.remotePhotos;
+  const key = `${mode}|${email}`;
+  if (avatarCache.has(key)) return avatarCache.get(key);
+  if (avatarCache.size > 3000) avatarCache.clear();
+  const promise = queued(() => gravatar(win, email)).then((url) =>
+    url || mode !== "all" ? url : companyLogo(win, email.split("@").pop())
+  );
+  avatarCache.set(key, promise);
+  promise.then((url) => trace("photo", email, url ? url.slice(0, 24) : "none"));
+  return promise;
+}
+
+function queued(task) {
+  return new Promise((resolve) => {
+    avatarQueue.push({ task, resolve });
+    pumpAvatars();
+  });
+}
+
+function pumpAvatars() {
+  while (avatarActive < AVATAR_PARALLEL && avatarQueue.length) {
+    const job = avatarQueue.shift();
+    avatarActive++;
+    Promise.resolve()
+      .then(job.task)
+      .catch((e) => (trace("photo lookup failed", e), null))
+      .then((url) => {
+        avatarActive--;
+        job.resolve(url || null);
+        pumpAvatars();
+      });
+  }
+}
+
+function liveWindow(win) {
+  return win && !win.closed ? win : Services.wm.getMostRecentWindow("mail:3pane");
+}
+
+async function gravatar(win, email) {
+  win = liveWindow(win);
+  const digest = await win.crypto.subtle.digest("SHA-256", new win.TextEncoder().encode(email));
+  const hash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return fetchImage(win, `https://gravatar.com/avatar/${hash}?s=96&d=404`);
+}
+
+/** Organisational domain: "mail.github.com" → "github.com" (good enough without the PSL). */
+function baseDomain(domain) {
+  const parts = domain.split(".");
+  const two = parts.slice(-2).join(".");
+  const short = /^(co|com|org|net|gov|edu|ac|gob)\.[a-z]{2}$/.test(two);
+  return parts.slice(short ? -3 : -2).join(".");
+}
+
+function companyLogo(win, domain) {
+  domain = domain.replace(/[^a-z0-9.-]/g, "");
+  if (!domain.includes(".")) return Promise.resolve(null);
+  const base = baseDomain(domain);
+  if (PERSONAL_DOMAINS.has(domain) || PERSONAL_DOMAINS.has(base) || RESERVED_DOMAIN.test(domain)) {
+    return Promise.resolve(null);
+  }
+  if (logoCache.has(domain)) return logoCache.get(domain);
+  const promise = queued(async () => {
+    const domains = domain === base ? [domain] : [domain, base];
+    for (const d of domains) {
+      const url = await bimiLogo(win, d);
+      if (url) return url;
+    }
+    return siteIcon(win, base);
+  });
+  logoCache.set(domain, promise);
+  return promise;
+}
+
+async function bimiLogo(win, domain) {
+  win = liveWindow(win);
+  const txt = await resolveTxt(win, `default._bimi.${domain}`);
+  const m = /(?:^|;)\s*l=([^;\s]+)/i.exec(txt || "");
+  if (!/^v=BIMI1/i.test((txt || "").trim()) || !m || !/^https:\/\//i.test(m[1])) return null;
+  return fetchImage(win, m[1], /^image\/svg\+xml/);
+}
+
+function siteIcon(win, domain) {
+  // Google's icon service (the one Gmail uses) answers 404 for sites without an icon.
+  const site = encodeURIComponent(`https://${domain}`);
+  return fetchImage(
+    liveWindow(win),
+    `https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${site}&size=128`
+  );
+}
+
+/** TXT record through DNS over HTTPS (Thunderbird's own resolver can't read TXT records). */
+async function resolveTxt(win, name) {
+  const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=TXT`, {
+    headers: { accept: "application/dns-json" },
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+  });
+  if (!res.ok) return "";
+  const data = await res.json();
+  const txt = (data.Answer || []).filter((a) => a.type === 16).map((a) => String(a.data).replace(/"\s*"/g, "").replace(/"/g, ""));
+  return txt.find((t) => /^v=BIMI1/i.test(t.trim())) || "";
+}
+
+async function fetchImage(win, url, type = /^image\//) {
+  const res = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer" });
+  if (!res.ok) return null;
+  const blob = await res.blob();
+  if (!type.test(blob.type) || blob.size < 100 || blob.size > 512 * 1024) return null;
+  return new Promise((resolve) => {
+    const reader = new win.FileReader();
+    reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null);
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(blob);
+  });
 }
 
 // @dev-start
@@ -656,7 +866,54 @@ const LAYOUT_PREFS = {
   listView: { pref: "mail.threadpane.listview", values: [0, 1], fallback: 0 },
   cardRows: { pref: "mail.threadpane.cardsview.rowcount", values: [2, 3], fallback: 3 },
   density: { pref: "mail.uidensity", values: [0, 1, 2], fallback: 1 },
+  // Message header: normal (1) or all headers (2).
+  allHeaders: { pref: "mail.show_headers", values: [1, 2], fallback: 1 },
 };
+
+/** Boolean preferences, as 0/1. */
+const LAYOUT_BOOL_PREFS = {
+  // Thunderbird's dark message mode (darkens HTML mail in dark mode).
+  darkReader: { pref: "mail.dark-reader.enabled", fallback: true },
+  // The switch for it in the message header.
+  darkToggle: { pref: "mail.dark-reader.show-toggle", fallback: true },
+};
+
+/**
+ * Message header customization (Thunderbird's "Customize" panel in the
+ * header), stored by Thunderbird in the xulStore as JSON.
+ */
+const HEADER_STORE = ["chrome://messenger/content/messenger.xhtml", "messageHeader", "layout"];
+/** Thunderbird's layout when nothing was customized. */
+const HEADER_DEFAULT = { subjectLarge: true, showAvatar: true, showFullAddress: true, hideLabels: true };
+const HEADER_BUTTONS = ["default", "only-icons", "only-text"];
+
+function headerData() {
+  try {
+    if (Services.xulStore.hasValue(...HEADER_STORE)) {
+      const data = JSON.parse(Services.xulStore.getValue(...HEADER_STORE));
+      if (data && typeof data === "object" && Object.keys(data).length) return data;
+    }
+  } catch {
+    // Unreadable: Thunderbird's defaults.
+  }
+  return { ...HEADER_DEFAULT };
+}
+
+function setHeaderData(data) {
+  Services.xulStore.setValue(...HEADER_STORE, JSON.stringify(data));
+  // Open message panes pick it up at once.
+  for (const doc of allDocuments()) {
+    if (kindOf(doc) !== "message") continue;
+    const custom = doc.defaultView?.gHeaderCustomize;
+    if (!custom?.updateLayout) continue;
+    try {
+      custom.customizeData = { ...data };
+      custom.updateLayout();
+    } catch (e) {
+      console.error("Thunder Theme:", e);
+    }
+  }
+}
 
 function layoutState() {
   const out = {};
@@ -664,7 +921,39 @@ function layoutState() {
     const value = Services.prefs.getIntPref(pref, fallback);
     out[key] = values.includes(value) ? value : fallback;
   }
+  for (const [key, { pref, fallback }] of Object.entries(LAYOUT_BOOL_PREFS)) {
+    out[key] = Services.prefs.getBoolPref(pref, fallback) ? 1 : 0;
+  }
+  const header = headerData();
+  out.headerAvatar = header.showAvatar ? (header.showBigAvatar ? 2 : 1) : 0;
+  out.headerLabels = header.hideLabels ? 0 : 1;
+  out.headerButtons = Math.max(0, HEADER_BUTTONS.indexOf(header.buttonStyle || "default"));
   return out;
+}
+
+function setLayoutValues(value) {
+  const header = headerData();
+  let headerChanged = false;
+  for (const [key, raw] of Object.entries(value || {})) {
+    const n = Number(raw);
+    const spec = LAYOUT_PREFS[key];
+    if (spec) {
+      if (spec.values.includes(n)) Services.prefs.setIntPref(spec.pref, n);
+    } else if (LAYOUT_BOOL_PREFS[key]) {
+      if (n === 0 || n === 1) Services.prefs.setBoolPref(LAYOUT_BOOL_PREFS[key].pref, n === 1);
+    } else if (key === "headerAvatar" && [0, 1, 2].includes(n)) {
+      header.showAvatar = n > 0;
+      header.showBigAvatar = n === 2;
+      headerChanged = true;
+    } else if (key === "headerLabels" && [0, 1].includes(n)) {
+      header.hideLabels = n === 0;
+      headerChanged = true;
+    } else if (key === "headerButtons" && [0, 1, 2].includes(n)) {
+      header.buttonStyle = HEADER_BUTTONS[n];
+      headerChanged = true;
+    }
+  }
+  if (headerChanged) setHeaderData(header);
 }
 
 // ------------------------------------------------- Pestañas
@@ -742,15 +1031,24 @@ var ThunderTheme = class extends ExtensionCommon.ExtensionAPI {
         async getRecommendedSettings() {
           return recommendedState();
         },
+        async getAvatars(emails) {
+          const out = {};
+          if (options.remotePhotos === "off") return out;
+          const win = Services.wm.getMostRecentWindow("mail:3pane");
+          if (!win) return out;
+          await Promise.all(
+            (emails || []).slice(0, 100).map(async (email) => {
+              const url = await remoteAvatar(win, email);
+              if (url) out[String(email).toLowerCase()] = url;
+            })
+          );
+          return out;
+        },
         async getLayout() {
           return layoutState();
         },
         async setLayout(value) {
-          for (const [key, raw] of Object.entries(value || {})) {
-            const spec = LAYOUT_PREFS[key];
-            const n = Number(raw);
-            if (spec && spec.values.includes(n)) Services.prefs.setIntPref(spec.pref, n);
-          }
+          setLayoutValues(value);
           return layoutState();
         },
         async applyRecommendedSettings() {

@@ -489,10 +489,10 @@
     "message": "List"
   },
   "optHeaderStyle": {
-    "message": "Message header"
+    "message": "Header style"
   },
   "valLarge": {
-    "message": "Large subject"
+    "message": "Large"
   },
   "optLineHeight": {
     "message": "Line spacing"
@@ -529,5 +529,83 @@
   },
   "pvArchive": {
     "message": "Archive"
+  },
+  "secHeader": {
+    "message": "Message header"
+  },
+  "optHeaderAvatar": {
+    "message": "Sender picture"
+  },
+  "optHeaderAvatarHint": {
+    "message": "Contact photo, or the sender's initial in their color"
+  },
+  "valNone": {
+    "message": "None"
+  },
+  "valSmall": {
+    "message": "Small"
+  },
+  "optHeaderButtons": {
+    "message": "Action buttons"
+  },
+  "valIconsText": {
+    "message": "Icons and text"
+  },
+  "valIcons": {
+    "message": "Icons"
+  },
+  "valText": {
+    "message": "Text"
+  },
+  "optHeaderLabels": {
+    "message": "Show field names"
+  },
+  "optHeaderLabelsHint": {
+    "message": "“To”, “Cc”, “Reply to”… before each line"
+  },
+  "optAllHeaders": {
+    "message": "Show all headers"
+  },
+  "optAllHeadersHint": {
+    "message": "Technical fields such as List-ID"
+  },
+  "optDarkReader": {
+    "message": "Mail in dark mode"
+  },
+  "optDarkReaderHint": {
+    "message": "Thunderbird can darken mail designed for a white background"
+  },
+  "valDarken": {
+    "message": "Darken"
+  },
+  "valOriginal": {
+    "message": "Original colors"
+  },
+  "optMessageSheet": {
+    "message": "Show the message on a rounded sheet in dark mode"
+  },
+  "optMessageSheetHint": {
+    "message": "With margins, so light mail doesn't run into the dark window"
+  },
+  "optDarkToggle": {
+    "message": "Dark mode switch in the message header"
+  },
+  "optHtmlFont": {
+    "message": "Theme font for HTML mail without its own"
+  },
+  "optHtmlFontHint": {
+    "message": "Instead of the default serif; mail that chooses a font keeps it"
+  },
+  "optRemotePhotos": {
+    "message": "Pictures from the internet"
+  },
+  "optRemotePhotosHint": {
+    "message": "The sender's Gravatar photo and, for companies, their verified logo (BIMI, as in Gmail and Apple Mail) or site icon. Looked up online: Gravatar gets a hash of the address, logos only the domain (never gmail.com, outlook.com…). Contact photos come first."
+  },
+  "valGravatar": {
+    "message": "Gravatar"
+  },
+  "valGravatarLogos": {
+    "message": "Gravatar and logos"
   }
 }

@@ -45,6 +45,8 @@ const SHOTS = [
   { name: "6-style-outlook", dark: false, select: 0, preset: "outlook", extra: true },
   { name: "7-style-gmail", dark: false, select: 0, preset: "gmail", extra: true },
   { name: "8-style-compact", dark: true, select: 0, preset: "compact", extra: true },
+  { name: "10-dark-html-sheet", dark: true, select: 4, settings: {}, extra: true, prefs: { "mail.dark-reader.enabled": false } },
+  { name: "11-dark-html-darkened", dark: true, select: 4, settings: {}, extra: true, prefs: { "mail.dark-reader.enabled": true } },
   { name: "9-dark-midnight", dark: true, select: 0, settings: { darkPalette: "midnight", conversationStyle: "cards" }, extra: true },
 ];
 
@@ -59,7 +61,8 @@ for (const shot of SHOTS) {
   if (!shot.preset) continue;
   const { settings, layout } = PRESETS[shot.preset];
   shot.settings = settings;
-  shot.prefs = Object.fromEntries(Object.entries(layout).map(([k, v]) => [LAYOUT_PREFS[k], v]));
+  // Header customization lives in Thunderbird's xulStore, not in preferences.
+  shot.prefs = Object.fromEntries(Object.entries(layout).filter(([k]) => LAYOUT_PREFS[k]).map(([k, v]) => [LAYOUT_PREFS[k], v]));
 }
 
 // ------------------------------------------------------------ Options

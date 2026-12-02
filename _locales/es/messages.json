@@ -489,10 +489,10 @@
     "message": "Lista"
   },
   "optHeaderStyle": {
-    "message": "Cabecera del mensaje"
+    "message": "Estilo de la cabecera"
   },
   "valLarge": {
-    "message": "Asunto grande"
+    "message": "Grande"
   },
   "optLineHeight": {
     "message": "Interlineado"
@@ -529,5 +529,83 @@
   },
   "pvArchive": {
     "message": "Archivo"
+  },
+  "secHeader": {
+    "message": "Cabecera del mensaje"
+  },
+  "optHeaderAvatar": {
+    "message": "Imagen del remitente"
+  },
+  "optHeaderAvatarHint": {
+    "message": "Foto del contacto, o la inicial del remitente en su color"
+  },
+  "valNone": {
+    "message": "Ninguna"
+  },
+  "valSmall": {
+    "message": "Pequeña"
+  },
+  "optHeaderButtons": {
+    "message": "Botones de acción"
+  },
+  "valIconsText": {
+    "message": "Iconos y texto"
+  },
+  "valIcons": {
+    "message": "Iconos"
+  },
+  "valText": {
+    "message": "Texto"
+  },
+  "optHeaderLabels": {
+    "message": "Mostrar el nombre de los campos"
+  },
+  "optHeaderLabelsHint": {
+    "message": "«Para», «Cc», «Responder a»… delante de cada línea"
+  },
+  "optAllHeaders": {
+    "message": "Mostrar todas las cabeceras"
+  },
+  "optAllHeadersHint": {
+    "message": "Campos técnicos como List-ID"
+  },
+  "optDarkReader": {
+    "message": "Correo en modo oscuro"
+  },
+  "optDarkReaderHint": {
+    "message": "Thunderbird puede oscurecer los correos pensados para fondo blanco"
+  },
+  "valDarken": {
+    "message": "Oscurecer"
+  },
+  "valOriginal": {
+    "message": "Colores originales"
+  },
+  "optMessageSheet": {
+    "message": "Mostrar el mensaje en una hoja redondeada en modo oscuro"
+  },
+  "optMessageSheetHint": {
+    "message": "Con márgenes, para que el correo claro no se funda con la ventana oscura"
+  },
+  "optDarkToggle": {
+    "message": "Interruptor de modo oscuro en la cabecera del mensaje"
+  },
+  "optHtmlFont": {
+    "message": "Fuente del tema para correos HTML sin fuente propia"
+  },
+  "optHtmlFontHint": {
+    "message": "En vez de la serif por defecto; los que eligen fuente la conservan"
+  },
+  "optRemotePhotos": {
+    "message": "Imágenes de internet"
+  },
+  "optRemotePhotosHint": {
+    "message": "La foto de Gravatar del remitente y, en empresas, su logotipo verificado (BIMI, como en Gmail y Apple Mail) o el icono de su web. Se consulta en internet: Gravatar recibe un hash de la dirección y los logotipos solo el dominio (nunca gmail.com, outlook.com…). Las fotos de tus contactos van primero."
+  },
+  "valGravatar": {
+    "message": "Gravatar"
+  },
+  "valGravatarLogos": {
+    "message": "Gravatar y logotipos"
   }
 }

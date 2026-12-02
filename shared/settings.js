@@ -13,6 +13,7 @@ export const DEFAULTS = {
   avatars: true,
   avatarShape: "circle", // circle | rounded
   avatarColors: "color", // color | mono
+  remotePhotos: "off", // off | gravatar | all (internet lookups, opt-in)
   selection: "filled", // filled | tinted | bar
   unread: "dotBold", // dotBold | dot | bold | bar
   unreadAccent: false,
@@ -31,6 +32,8 @@ export const DEFAULTS = {
   markReadOnExpand: true,
   foldQuotes: true,
   plainTextProportional: true,
+  htmlFont: true,
+  messageSheet: true,
   bodySize: 14,
   lineHeight: 150, // percent
   headerStyle: "large", // large | compact
@@ -48,6 +51,7 @@ export const CHOICES = {
   darkPalette: ["graphite", "black", "midnight"],
   avatarShape: ["circle", "rounded"],
   avatarColors: ["color", "mono"],
+  remotePhotos: ["off", "gravatar", "all"],
   selection: ["filled", "tinted", "bar"],
   unread: ["dotBold", "dot", "bold", "bar"],
   flagColor: ["gold", "red", "accent"],
@@ -71,6 +75,12 @@ export const LAYOUT_CHOICES = {
   listView: [0, 1], // mail.threadpane.listview: cards | table
   cardRows: [2, 3], // mail.threadpane.cardsview.rowcount
   density: [0, 1, 2], // mail.uidensity: compact | normal | relaxed
+  allHeaders: [1, 2], // mail.show_headers: normal | all
+  darkReader: [0, 1], // mail.dark-reader.enabled
+  darkToggle: [0, 1], // mail.dark-reader.show-toggle
+  headerAvatar: [0, 1, 2], // message header: none | small | large
+  headerLabels: [0, 1], // message header: hide | show "To", "Cc"… labels
+  headerButtons: [0, 1, 2], // message header: icons and text | icons | text
 };
 
 /**
@@ -80,7 +90,7 @@ export const LAYOUT_CHOICES = {
 export const PRESETS = {
   thunder: {
     settings: {},
-    layout: { paneLayout: 2, listView: 0, cardRows: 3, density: 1 },
+    layout: { paneLayout: 2, listView: 0, cardRows: 3, density: 1, headerAvatar: 2, headerLabels: 0, headerButtons: 0 },
   },
   apple: {
     settings: {
@@ -95,7 +105,7 @@ export const PRESETS = {
       conversationStyle: "cards",
       lineHeight: 145,
     },
-    layout: { paneLayout: 2, listView: 0, cardRows: 3, density: 2 },
+    layout: { paneLayout: 2, listView: 0, cardRows: 3, density: 2, headerAvatar: 2, headerLabels: 0, headerButtons: 1 },
   },
   outlook: {
     settings: {
@@ -114,7 +124,7 @@ export const PRESETS = {
       headerStyle: "compact",
       dateStyle: "absolute",
     },
-    layout: { paneLayout: 2, listView: 0, cardRows: 3, density: 1 },
+    layout: { paneLayout: 2, listView: 0, cardRows: 3, density: 1, headerAvatar: 2, headerLabels: 0, headerButtons: 0 },
   },
   gmail: {
     settings: {
@@ -129,7 +139,7 @@ export const PRESETS = {
       conversationStyle: "cards",
       chipShape: "rect",
     },
-    layout: { paneLayout: 2, listView: 0, cardRows: 3, density: 1 },
+    layout: { paneLayout: 2, listView: 0, cardRows: 3, density: 1, headerAvatar: 2, headerLabels: 0, headerButtons: 1 },
   },
   compact: {
     settings: {
@@ -144,22 +154,26 @@ export const PRESETS = {
       lineHeight: 140,
       groupAfter: 3,
     },
-    layout: { paneLayout: 2, listView: 0, cardRows: 2, density: 0 },
+    layout: { paneLayout: 2, listView: 0, cardRows: 2, density: 0, headerAvatar: 1, headerLabels: 0, headerButtons: 1 },
   },
 };
 
 /** Full settings for a preset, keeping the user's font. */
+const PERSONAL = ["font", "remotePhotos"];
+
 export function presetSettings(name, current = {}) {
   const preset = PRESETS[name];
   if (!preset) return normalize(current);
-  return normalize({ ...DEFAULTS, font: current.font || "", ...preset.settings });
+  // Personal choices that a style keeps: the font and the internet lookups.
+  const kept = Object.fromEntries(PERSONAL.map((k) => [k, current[k] ?? DEFAULTS[k]]));
+  return normalize({ ...DEFAULTS, ...preset.settings, ...kept });
 }
 
 /** Name of the preset the settings match, or null (customized). */
 export function matchingPreset(s) {
   for (const name of Object.keys(PRESETS)) {
     const p = presetSettings(name, s);
-    if (Object.keys(DEFAULTS).every((k) => k === "font" || p[k] === s[k])) return name;
+    if (Object.keys(DEFAULTS).every((k) => PERSONAL.includes(k) || p[k] === s[k])) return name;
   }
   return null;
 }
@@ -207,6 +221,7 @@ export function chromePayload(s) {
   return {
     conversation: s.conversation,
     avatars: s.avatars,
+    remotePhotos: s.remotePhotos,
     vars: {
       "--mt-accent": s.systemAccent ? "AccentColor" : s.accent,
       "--mt-accent-text": s.systemAccent ? "AccentColorText" : "#ffffff",
@@ -230,6 +245,7 @@ export function chromePayload(s) {
       "tt-unread-accent": s.unreadAccent ? "on" : "off",
       "tt-flag-color": s.flagColor,
       "tt-header-style": s.headerStyle,
+      "tt-message-sheet": s.messageSheet ? "on" : "off",
     },
   };
 }

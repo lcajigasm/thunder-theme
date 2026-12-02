@@ -3,7 +3,7 @@
 
 html.thunder-theme body {
   margin: 0;
-  padding: 4px 20px 24px;
+  padding: 12px 24px 28px;
   max-width: var(--tt-reading-width, none);
   box-sizing: border-box;
 }
@@ -32,6 +32,12 @@ html.thunder-theme-proportional pre.moz-quote-pre {
 /* HTML mail: the setting's size, unless the email sets its own. */
 html.thunder-theme .moz-text-html {
   font-size: var(--tt-body-size, 14px);
+}
+
+/* HTML mail that doesn't choose a font uses the theme's (setting) instead of
+   the default serif; mail that sets its own font keeps it. */
+html.thunder-theme-html-font .moz-text-html {
+  font-family: var(--tt-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif);
 }
 
 html.thunder-theme :is(.moz-text-plain, .moz-text-flowed) blockquote[type="cite"],

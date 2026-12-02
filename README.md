@@ -27,7 +27,7 @@ Pick a starting point in the settings page, then fine-tune anything. Each style 
 **Message list (cards view)**
 - System font (SF Pro). Flat rows separated by thin lines that start where the text starts.
 - Rounded selection: the accent blue with white text when the list has focus, grey when it doesn't.
-- A round avatar with the sender's initials, in a colour that stays the same for each sender.
+- A round avatar with the sender's initials, in a colour that stays the same for each sender (the same colour in the list, the header and the conversation). Optionally, the sender's Gravatar photo or their company's logo (see below).
 - A blue dot marks unread messages (Thunderbird's green dot and yellow star are gone).
 - The "more" menu and the empty star only appear on hover or selection, as in Mimestream.
 - The thread count is a quiet grey pill, and the star is gold.
@@ -54,6 +54,13 @@ Avatars grow and shrink with Thunderbird's density, hover and selection changes 
 
 Light and dark mode follow Thunderbird automatically, and high contrast mode hands everything back to the system colours. It works on macOS, Windows and Linux (the system font and accent colour are used on each).
 
+### Pictures from the internet (optional, off by default)
+Thunderbird only shows address-book photos. With **Settings → Message list → Pictures from the internet** the theme also shows:
+- **Gravatar**: the sender's Gravatar photo. Gravatar receives the SHA-256 hash of the address.
+- **Gravatar and logos**: also the company logo for mail from organisations: the verified **BIMI** logo the domain publishes (the one Gmail, Apple Mail and Yahoo show), looked up through Cloudflare's DNS over HTTPS, or else the site icon from Google's icon service. Only the domain is sent, and personal mail services (gmail.com, outlook.com…) are never looked up.
+
+Google and Microsoft account photos can't be shown: they need you to sign in to those services through an app registered with them. Address-book photos always come first. Details in [PRIVACY.md](PRIVACY.md).
+
 ## Installation
 
 - **From addons.thunderbird.net** (once published): search for *Thunder Theme* in **Tools → Add-ons and Themes**.
@@ -79,10 +86,11 @@ Open **Add-ons and Themes → Thunder Theme → Preferences**. Changes apply ins
 | Style | Thunder, Apple Mail style, Outlook style, Gmail style, Compact (see above) |
 | Appearance | Accent colour (palette or any colour), use the system accent colour, sidebar (grey, tinted with the accent, or the same as the list), corners (square, soft, round), dark mode palette (graphite, black for OLED screens, midnight blue), custom font |
 | Window layout | Panes (classic, wide, three columns), cards or table list, lines per card (2 or 3), density (compact, default, relaxed). These are Thunderbird's own settings. |
-| Message list | Avatars on/off, shape (circle or rounded) and colours (one per sender or grey), selection (filled, tinted or accent bar), unread indicator (dot and bold, dot only, bold only, accent bar), unread subjects in the accent colour, star colour (gold, red, accent), label shape (rectangle or pill), separator lines, star and menu only on hover |
+| Message list | Avatars on/off, shape (circle or rounded) and colours (one per sender or grey), pictures from the internet (none, Gravatar, or Gravatar and company logos), selection (filled, tinted or accent bar), unread indicator (dot and bold, dot only, bold only, accent bar), unread subjects in the accent colour, star colour (gold, red, accent), label shape (rectangle or pill), separator lines, star and menu only on hover |
 | Folder pane | Folder icons (colour, accent or grey), selected folder (grey, tinted, filled), unread counts (plain numbers or badges) |
 | Conversation | Conversation view on/off, order (oldest or newest first), layout (list or cards), open unread messages automatically, mark as read when expanding, group earlier read messages from N messages, show the address next to the name, relative or full dates, HTML mail in dark mode (light card, darkened or unchanged) |
-| Reading | Message header (large subject or compact), hide quoted text, message text size, line spacing, maximum reading width (centred), proportional font for plain text |
+| Message header | Style (large subject or compact), sender picture (none, small, large), action buttons (icons and text, icons, text), field names, all headers. These four are Thunderbird's own settings. |
+| Reading | Dark-mode reading (darken mail or original colours), rounded sheet around the message in dark mode, dark-mode switch in the header, theme font for HTML mail, hide quoted text, message text size, line spacing, maximum reading width (centred), proportional font for plain text |
 | Backup | Export the settings to a JSON file and import them on another computer |
 
 The page has a search box and section shortcuts, and live previews of the folder pane, the message list and the conversation. **Reset to defaults** goes back to the original look (with **Undo**).
@@ -150,4 +158,4 @@ The `extensions.thunder-theme.debug = true` preference writes traces to stdout, 
 
 ## License
 
-[MIT](LICENSE). Privacy policy: [PRIVACY.md](PRIVACY.md) — the extension collects nothing.
+[MIT](LICENSE). Privacy policy: [PRIVACY.md](PRIVACY.md) — the extension collects nothing, and makes no network requests unless you turn on *Pictures from the internet*.

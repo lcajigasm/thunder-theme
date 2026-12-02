@@ -78,6 +78,55 @@
   }
 }
 
+/* Calmer header details: tighter rows, quieter labels and secondary rows. */
+:root[thunder-theme] #messageHeader {
+  & :is(.message-header-container, .message-header-extra-container) {
+    row-gap: 3px;
+  }
+
+  & .message-header-label {
+    font-size: 0.92em;
+    opacity: 1;
+  }
+
+  & .message-header-extra-container {
+    font-size: 0.92em;
+    color: var(--mt-fg-2);
+    margin-block-start: 2px;
+  }
+
+  & .message-header-datetime {
+    color: var(--mt-fg-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Sender avatar without a contact photo: the sender's colour, as in the list. */
+  --recipient-avatar-background-color: var(--mt-sender-color, color-mix(in srgb, var(--mt-fg-2) 85%, var(--mt-bg)));
+  --recipient-avatar-color: #ffffff;
+
+  & #expandedfromBox .recipient-avatar {
+    font-weight: 600;
+  }
+
+  /* Remote picture (setting) when there is no address-book photo. */
+}
+
+:root[thunder-theme][tt-avatar-colors="mono"] #messageHeader {
+  --recipient-avatar-background-color: color-mix(in srgb, var(--mt-fg-2) 85%, var(--mt-bg));
+}
+
+/* Message sheet (setting): in dark mode the mail sits on a rounded sheet with
+   a margin, so a light HTML mail doesn't run edge to edge into the dark
+   window. */
+@media (prefers-color-scheme: dark) {
+  :root[thunder-theme][tt-message-sheet="on"] #messagepane {
+    margin: 2px 12px 12px;
+    border-radius: var(--mt-radius);
+    overflow: clip;
+    box-shadow: 0 0 0 1px var(--mt-sep), 0 2px 10px rgba(0, 0, 0, 0.35);
+  }
+}
+
 /* Compact header (setting): smaller subject and tighter spacing. */
 :root[thunder-theme][tt-header-style="compact"] #messageHeader {
   padding: 10px 16px 8px !important;
@@ -147,4 +196,11 @@
 /* Label shape (setting) also for the header's tags. */
 :root[thunder-theme][tt-chip-shape="pill"] {
   --mt-chip-radius: 999px;
+}
+
+/* Remote picture (setting) when there is no address-book photo: it covers
+   the initial; logos with a transparent background sit on white. */
+:root[thunder-theme][tt-sender-photo] #expandedfromBox .recipient-avatar:not(.has-avatar) {
+  background: #fff var(--mt-sender-photo) center / cover no-repeat;
+  color: transparent;
 }

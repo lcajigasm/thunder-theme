@@ -33,6 +33,7 @@
       <a href="#h-list" data-i18n="secList"></a>
       <a href="#h-folders" data-i18n="secFolders"></a>
       <a href="#h-conversation" data-i18n="secConversation"></a>
+      <a href="#h-header" data-i18n="secHeader"></a>
       <a href="#h-reading" data-i18n="secReading"></a>
       <a href="#h-backup" data-i18n="secBackup"></a>
     </div>
@@ -182,6 +183,14 @@
           </div>
         </div>
         <div class="row">
+          <div class="label"><span id="l-photos" data-i18n="optRemotePhotos"></span><small data-i18n="optRemotePhotosHint"></small></div>
+          <div class="segmented" data-key="remotePhotos" role="group" aria-labelledby="l-photos">
+            <button type="button" value="off" data-i18n="valNone"></button>
+            <button type="button" value="gravatar" data-i18n="valGravatar"></button>
+            <button type="button" value="all" data-i18n="valGravatarLogos"></button>
+          </div>
+        </div>
+        <div class="row">
           <div class="label"><span id="l-selection" data-i18n="optSelection"></span></div>
           <div class="segmented" data-key="selection" role="group" aria-labelledby="l-selection">
             <button type="button" value="filled" data-i18n="valFilled"></button>
@@ -307,8 +316,8 @@
         </div>
       </section>
 
-      <section aria-labelledby="h-reading">
-        <h2 id="h-reading" data-i18n="secReading"></h2>
+      <section aria-labelledby="h-header">
+        <h2 id="h-header" data-i18n="secHeader"></h2>
         <div class="row">
           <div class="label"><span id="l-header" data-i18n="optHeaderStyle"></span></div>
           <div class="segmented" data-key="headerStyle" role="group" aria-labelledby="l-header">
@@ -316,6 +325,49 @@
             <button type="button" value="compact" data-i18n="valCompact"></button>
           </div>
         </div>
+        <div class="row tb-only">
+          <div class="label"><span id="l-havatar" data-i18n="optHeaderAvatar"></span><small data-i18n="optHeaderAvatarHint"></small></div>
+          <div class="segmented" data-layout="headerAvatar" role="group" aria-labelledby="l-havatar">
+            <button type="button" value="0" data-i18n="valNone"></button>
+            <button type="button" value="1" data-i18n="valSmall"></button>
+            <button type="button" value="2" data-i18n="valLarge"></button>
+          </div>
+        </div>
+        <div class="row tb-only">
+          <div class="label"><span id="l-hbuttons" data-i18n="optHeaderButtons"></span></div>
+          <div class="segmented" data-layout="headerButtons" role="group" aria-labelledby="l-hbuttons">
+            <button type="button" value="0" data-i18n="valIconsText"></button>
+            <button type="button" value="1" data-i18n="valIcons"></button>
+            <button type="button" value="2" data-i18n="valText"></button>
+          </div>
+        </div>
+        <label class="row tb-only">
+          <div class="label"><span data-i18n="optHeaderLabels"></span><small data-i18n="optHeaderLabelsHint"></small></div>
+          <input type="checkbox" class="switch" data-layout="headerLabels">
+        </label>
+        <label class="row tb-only">
+          <div class="label"><span data-i18n="optAllHeaders"></span><small data-i18n="optAllHeadersHint"></small></div>
+          <input type="checkbox" class="switch" data-layout="allHeaders" data-on="2" data-off="1">
+        </label>
+      </section>
+
+      <section aria-labelledby="h-reading">
+        <h2 id="h-reading" data-i18n="secReading"></h2>
+        <div class="row tb-only">
+          <div class="label"><span id="l-darkreader" data-i18n="optDarkReader"></span><small data-i18n="optDarkReaderHint"></small></div>
+          <div class="segmented" data-layout="darkReader" role="group" aria-labelledby="l-darkreader">
+            <button type="button" value="1" data-i18n="valDarken"></button>
+            <button type="button" value="0" data-i18n="valOriginal"></button>
+          </div>
+        </div>
+        <label class="row">
+          <div class="label"><span data-i18n="optMessageSheet"></span><small data-i18n="optMessageSheetHint"></small></div>
+          <input type="checkbox" class="switch" data-key="messageSheet">
+        </label>
+        <label class="row tb-only">
+          <div class="label"><span data-i18n="optDarkToggle"></span></div>
+          <input type="checkbox" class="switch" data-layout="darkToggle">
+        </label>
         <label class="row">
           <div class="label"><span data-i18n="optFoldQuotes"></span></div>
           <input type="checkbox" class="switch" data-key="foldQuotes">
@@ -335,6 +387,10 @@
         <label class="row">
           <div class="label"><span data-i18n="optPlainText"></span></div>
           <input type="checkbox" class="switch" data-key="plainTextProportional">
+        </label>
+        <label class="row">
+          <div class="label"><span data-i18n="optHtmlFont"></span><small data-i18n="optHtmlFontHint"></small></div>
+          <input type="checkbox" class="switch" data-key="htmlFont">
         </label>
       </section>
 

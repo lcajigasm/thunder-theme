@@ -59,7 +59,7 @@ const STRINGS = {
     privacyTitle: "Privacy",
     privacy: [
       "Collects nothing: no servers, analytics, telemetry or advertising.",
-      "Makes no network requests of its own. Remote content in the conversation stays blocked until you press <em>Show images</em>.",
+      "Makes no network requests of its own unless you turn on sender pictures from the internet (off by default). Remote content in the conversation stays blocked until you press <em>Show images</em>.",
       "Reads the messages of the thread you are viewing only to show them inside Thunderbird, and stores only your settings.",
     ],
     privacyLink: "Full privacy policy",
@@ -98,7 +98,7 @@ const STRINGS = {
     privacyTitle: "Privacidad",
     privacy: [
       "No recoge nada: sin servidores, analítica, telemetría ni publicidad.",
-      "No hace peticiones de red propias. El contenido remoto de la conversación sigue bloqueado hasta que pulsas <em>Mostrar imágenes</em>.",
+      "No hace peticiones de red propias salvo que actives las imágenes de remitentes de internet (desactivado por defecto). El contenido remoto de la conversación sigue bloqueado hasta que pulsas <em>Mostrar imágenes</em>.",
       "Lee los mensajes del hilo que estás viendo solo para mostrarlos dentro de Thunderbird, y solo guarda tus ajustes.",
     ],
     privacyLink: "Política de privacidad completa",
@@ -176,7 +176,7 @@ const STRINGS = {
     privacyTitle: "Datenschutz",
     privacy: [
       "Sammelt nichts: keine Server, keine Statistik, keine Telemetrie, keine Werbung.",
-      "Stellt keine eigenen Netzwerkanfragen. Externe Inhalte in der Konversation bleiben blockiert, bis Sie <em>Bilder anzeigen</em> drücken.",
+      "Stellt keine eigenen Netzwerkanfragen, außer Sie aktivieren Absenderbilder aus dem Internet (standardmäßig aus). Externe Inhalte in der Konversation bleiben blockiert, bis Sie <em>Bilder anzeigen</em> drücken.",
       "Liest die Nachrichten des angezeigten Verlaufs nur, um sie in Thunderbird darzustellen, und speichert nur Ihre Einstellungen.",
     ],
     privacyLink: "Vollständige Datenschutzerklärung",
@@ -215,7 +215,7 @@ const STRINGS = {
     privacyTitle: "Privacy",
     privacy: [
       "Non raccoglie nulla: niente server, statistiche, telemetria o pubblicità.",
-      "Non effettua richieste di rete proprie. Il contenuto remoto nella conversazione resta bloccato finché non premi <em>Mostra immagini</em>.",
+      "Non effettua richieste di rete proprie, salvo che tu attivi le immagini dei mittenti da internet (disattivate per impostazione predefinita). Il contenuto remoto nella conversazione resta bloccato finché non premi <em>Mostra immagini</em>.",
       "Legge i messaggi del thread visualizzato solo per mostrarli in Thunderbird e salva solo le tue impostazioni.",
     ],
     privacyLink: "Informativa sulla privacy completa",
@@ -254,7 +254,7 @@ const STRINGS = {
     privacyTitle: "Privacidade",
     privacy: [
       "Não recolhe nada: sem servidores, estatísticas, telemetria nem publicidade.",
-      "Não faz pedidos de rede próprios. O conteúdo remoto da conversa continua bloqueado até carregar em <em>Mostrar imagens</em>.",
+      "Não faz pedidos de rede próprios, a menos que ative as imagens de remetentes da internet (desativadas por predefinição). O conteúdo remoto da conversa continua bloqueado até carregar em <em>Mostrar imagens</em>.",
       "Lê as mensagens do tópico que está a ver apenas para as mostrar dentro do Thunderbird, e só guarda as suas definições.",
     ],
     privacyLink: "Política de privacidade completa",

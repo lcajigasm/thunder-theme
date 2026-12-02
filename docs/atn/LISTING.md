@@ -64,7 +64,7 @@ A clean, modern look for Thunderbird: sender avatars, a refined cards view, and 
 
 Follows Thunderbird's light and dark mode, and hands everything back to the system colours in high contrast mode.
 
-<b>Privacy:</b> Thunder Theme collects nothing and makes no network requests of its own. It reads the messages of the thread you are viewing only to draw them inside Thunderbird.
+<b>Privacy:</b> Thunder Theme collects nothing and makes no network requests of its own, unless you turn on the optional sender pictures from the internet (Gravatar and company logos; off by default). It reads the messages of the thread you are viewing only to draw them inside Thunderbird.
 
 <b>Why it asks for full access:</b> Thunderbird's theme API can only change colours, so the restyling and the conversation view use an Experiment API. Its code is short, readable and open source.
 ```
@@ -118,7 +118,7 @@ Un aspecto limpio y moderno para Thunderbird: avatares de los remitentes, una vi
 
 Sigue el modo claro u oscuro de Thunderbird y, en modo de alto contraste, devuelve todo a los colores del sistema.
 
-<b>Privacidad:</b> Thunder Theme no recoge nada ni hace peticiones de red propias. Solo lee los mensajes del hilo que estás viendo para dibujarlos dentro de Thunderbird.
+<b>Privacidad:</b> Thunder Theme no recoge nada ni hace peticiones de red propias, salvo que actives las imágenes opcionales de remitentes de internet (Gravatar y logotipos de empresas; desactivadas por defecto). Solo lee los mensajes del hilo que estás viendo para dibujarlos dentro de Thunderbird.
 
 <b>Por qué pide acceso completo:</b> la API de temas de Thunderbird solo cambia colores, así que el nuevo aspecto y la vista de conversación usan una API Experiment. Su código es breve, legible y abierto.
 ```
