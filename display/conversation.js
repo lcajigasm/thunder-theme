@@ -138,6 +138,7 @@
     copy: "M5.5 5.5V3a1 1 0 0 1 1-1H13a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-2.5M3 5.5h6.5a1 1 0 0 1 1 1V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1Z",
     check: "m3 8.5 3 3 7-7",
     unsubscribe: "M2 4.5h12v7.5H2ZM2.5 5l5.5 4 5.5-4",
+    list: "M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01",
     expand: "m4.5 6 3.5-3.5L11.5 6M4.5 10l3.5 3.5 3.5-3.5",
     collapse: "m4.5 2.5 3.5 3.5 3.5-3.5M4.5 13.5 8 10l3.5 3.5",
   };
@@ -452,7 +453,12 @@
     }
     .avatar {
       grid-row: 1 / span 2;
+      align-self: start;
+      box-sizing: border-box;
       width: 32px; height: 32px;
+      min-width: 32px; max-width: 32px;
+      aspect-ratio: 1;
+      overflow: hidden;
       border-radius: 50%;
       color: #fff;
       font: 600 12px/32px var(--tt-font, -apple-system, system-ui, sans-serif);
@@ -571,30 +577,45 @@
     @media (prefers-reduced-motion: reduce) { .head, button { transition: none; } }
   `;
 
-  /** Bar above the shown message: one-time code and unsubscribe. */
+  /**
+   * Notice above the shown message (Apple Mail's mailing-list banner): what
+   * the message is on the left, its actions (copy code, unsubscribe) on the
+   * right. A framed strip, so it reads as part of the viewer, not of the mail.
+   */
   const TOOLS_CSS = `
     :host {
-      all: initial; display: block; margin: 2px 0 14px;
-      font: 12px/1.3 var(--tt-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif);
+      all: initial; display: block; margin: 0 0 16px;
+      font: 12px/1.35 var(--tt-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif);
       --fg: var(--tt-fg, #232324);
-      --fg-2: color-mix(in srgb, var(--fg) 58%, transparent);
-      --line: color-mix(in srgb, var(--fg) 14%, transparent);
+      --fg-2: color-mix(in srgb, var(--fg) 62%, transparent);
+      --line: color-mix(in srgb, var(--fg) 13%, transparent);
       --accent: var(--tt-accent, #187df6);
       color: var(--fg);
     }
-    .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tools {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+      padding: 6px 6px 6px 12px; min-height: 28px;
+      border: 1px solid var(--line); border-radius: 10px;
+      background: color-mix(in srgb, var(--fg) 4%, transparent);
+    }
+    .note { flex: 1 1 14em; min-width: 0; display: flex; align-items: center; gap: 7px; color: var(--fg-2); }
+    .note:empty { display: none; }
+    .note b { font-weight: 600; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .note span { white-space: nowrap; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .note:not(:empty) + .actions { margin-inline-start: auto; }
     button {
       appearance: none; display: inline-flex; align-items: center; gap: 6px;
-      border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg);
-      font: inherit; padding: 5px 11px 5px 9px; cursor: pointer;
+      border: 1px solid var(--line); border-radius: 7px;
+      background: color-mix(in srgb, var(--fg) 3%, transparent); color: var(--fg);
+      font: inherit; font-weight: 500; padding: 4px 10px 4px 8px; cursor: pointer;
       transition: background-color 120ms ease, border-color 120ms ease;
     }
-    button:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+    button:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
     button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
     button.done { border-color: color-mix(in srgb, var(--accent) 50%, transparent); color: var(--accent); }
-    svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    svg { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
     .code { font: 600 13px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 1px; }
-    .hint { color: var(--fg-2); }
     @media (prefers-reduced-motion: reduce) { button { transition: none; } }
   `;
 
@@ -883,7 +904,7 @@
       avatar.style.background = SETTINGS.avatarColors === "mono" ? "color-mix(in srgb, var(--fg) 45%, transparent)" : avatarColor(m.author);
       senderPhoto(from.email).then((url) => {
         if (!url) return;
-        avatar.style.background = `#fff url("${url}") center / cover no-repeat`;
+        avatar.style.background = `#fff url("${url}") center / contain no-repeat`;
         avatar.style.color = "transparent";
       });
       const fromLine = el(
@@ -1113,6 +1134,7 @@
     constructor() {
       this.host = null;
       this.row = null;
+      this.note = null;
     }
 
     ensure() {
@@ -1124,8 +1146,9 @@
       const root = host.attachShadow({ mode: "open" });
       const style = document.createElement("style");
       style.textContent = TOOLS_CSS;
-      this.row = el("div", { class: "tools" });
-      root.append(style, this.row);
+      this.note = el("div", { class: "note" });
+      this.row = el("div", { class: "actions" });
+      root.append(style, el("div", { class: "tools" }, this.note, this.row));
       // After the conversation header or the labels, else at the top.
       const anchor = document.getElementById(HEADER_ID) || document.getElementById("thunder-tags-bar");
       if (anchor) anchor.after(host);
@@ -1169,7 +1192,15 @@
       b.addEventListener("click", () => {
         send({ cmd: "tt:openLink", url: info.url }).catch((e) => console.error("Thunder Theme:", e));
       });
-      this.ensure().append(b);
+      const row = this.ensure();
+      this.note.replaceChildren(
+        icon("list"),
+        info.list
+          ? el("span", { text: t("mailingListNamed", "Mailing list") })
+          : el("span", { text: t("mailingList", "This message is from a mailing list") }),
+        info.list ? el("b", { text: info.list, title: info.list }) : null
+      );
+      row.append(b);
     }
   }
 

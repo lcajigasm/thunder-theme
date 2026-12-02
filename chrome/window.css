@@ -38,6 +38,14 @@
     }
   }
 
+  /* Extension icons drawn with context-fill (Thunder Tags, most add-ons
+     made for Firefox) expect the text colour, as in Firefox and in the
+     message header. Thunderbird gives them its 20% icon tint instead, which
+     leaves them nearly black in dark mode. */
+  & .extension-action .button-icon {
+    fill: currentColor;
+  }
+
   & global-search-bar {
     --search-bar-border-color: transparent;
     --search-bar-background: color-mix(in srgb, var(--mt-fg) 6%, transparent);

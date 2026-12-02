@@ -121,6 +121,59 @@
     color: var(--mt-fg-2);
     background: transparent;
     border: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Narrow list: the folder name keeps its room (the counts give way first,
+   on one line instead of stacking), and the quick filter button drops its
+   label instead of being cut off. */
+:root[thunder-theme] #threadPaneHeaderBar {
+  container: tt-list-header / inline-size;
+
+  & #threadPaneFolderName {
+    flex: 0 1 auto;
+    min-inline-size: 4em;
+  }
+
+  & #threadPaneFolderCountContainer {
+    display: flex;
+    flex: 0 1000 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+  }
+
+  /* With a selection, "4 selected" replaces the total instead of adding a line. */
+  & #threadPaneFolderCount:has(+ #threadPaneSelectedCount:not([hidden])) {
+    display: none;
+  }
+}
+
+@container tt-list-header (max-width: 460px) {
+  :root[thunder-theme] #threadPaneQuickFilterButton {
+    padding-inline-end: var(--button-padding);
+
+    & > span {
+      display: none;
+    }
+  }
+}
+
+/* Narrow sidebar: "New message" becomes an icon button instead of a
+   truncated "New me…" (the tooltip keeps the name). In compact density the
+   label still fits. */
+:root[thunder-theme] #folderPaneHeaderBar {
+  container: tt-folder-header / inline-size;
+}
+
+@container tt-folder-header (max-width: 240px) {
+  :root[thunder-theme]:not([uidensity="compact"]) #folderPaneWriteMessage {
+    font-size: 0;
+    padding: 0;
+    aspect-ratio: 1;
+    block-size: calc(var(--button-padding) * 2 + var(--icon-size) + 2px);
+    background-position: center;
   }
 }
 
@@ -217,8 +270,19 @@
 
     & > .mt-avatar {
       align-self: center;
+      box-sizing: border-box;
       inline-size: var(--mt-avatar-size, 34px);
       block-size: var(--mt-avatar-size, 34px);
+      /* Always a square: the grid or Thunderbird's own rules must not
+         stretch or squeeze it. */
+      min-inline-size: var(--mt-avatar-size, 34px);
+      max-inline-size: var(--mt-avatar-size, 34px);
+      min-block-size: var(--mt-avatar-size, 34px);
+      max-block-size: var(--mt-avatar-size, 34px);
+      aspect-ratio: 1;
+      padding: 0;
+      overflow: hidden;
+      justify-self: start;
       margin-inline: 2px 10px;
       border-radius: 50%;
       background-color: var(--mt-avatar-color, #8e8e93);
@@ -230,9 +294,11 @@
     }
 
     /* Remote picture (setting): it covers the initials; logos with a
-       transparent background sit on white. */
+       transparent background sit on white. "contain" keeps logos that
+       aren't square whole instead of cropping and enlarging them
+       (square photos fill the circle all the same). */
     & > .mt-avatar.mt-has-photo {
-      background: #fff center / cover no-repeat;
+      background: #fff center / contain no-repeat;
       color: transparent;
       box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.12);
     }
@@ -374,11 +440,6 @@
   font-weight: 500 !important;
   line-height: 1.45 !important;
   letter-spacing: 0.01em;
-}
-
-/* Native tag dots/labels, used when thunder-tags is not drawing chips. */
-:root[thunder-theme] thread-card-tags .tag-icon {
-  border-radius: 50%;
 }
 
 /* ------------------------------------------------------------- Message pane */
