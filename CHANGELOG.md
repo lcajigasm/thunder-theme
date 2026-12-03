@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+
+- No visible changes. Release to check that copies installed from GitHub update themselves.
+
 ## 0.7.0
 
 - Sender pictures and company logos are shown whole instead of cropped and enlarged, and list avatars always stay round.
