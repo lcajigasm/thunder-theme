@@ -21,7 +21,7 @@ const DOWNLOAD = `${REPO}/releases/latest/download/thunder-theme.xpi`;
 const ATN = "https://addons.thunderbird.net/thunderbird/addon/thunder-theme/";
 // Set to true once the add-on is public on addons.thunderbird.net: the pages
 // then show a button to its listing.
-const ATN_PUBLISHED = false;
+const ATN_PUBLISHED = true;
 
 const LANGS = [
   { code: "en", name: "English", dir: "" },
